@@ -1,0 +1,101 @@
+<?php
+
+namespace App\Http\Controllers\Api;
+
+use App\Http\Controllers\Controller;
+use App\Models\MoodCheckin;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+
+class StatisticsController extends Controller
+{
+    private const MOOD_SCORES = [
+        'sad' => 1,
+        'tired' => 2,
+        'neutral' => 3,
+        'good' => 4,
+        'happy' => 5,
+    ];
+
+    /**
+     * Dynamically calculate mood statistics from the authenticated user's
+     * mood_checkins records only (never counting journals).
+     */
+    public function index(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'period' => ['nullable', 'integer', 'in:7,30,90'],
+        ]);
+
+        $periodDays = (int) ($validated['period'] ?? 30);
+        $todayDate = now()->toDateString();
+        $cutoffDate = now()->subDays($periodDays - 1)->toDateString();
+
+        $checkins = MoodCheckin::with('mood')
+            ->where('user_id', $request->user()->user_id)
+            ->whereDate('checkin_date', '>=', $cutoffDate)
+            ->whereDate('checkin_date', '<=', $todayDate)
+            ->orderBy('checkin_date')
+            ->orderBy('created_at')
+            ->get();
+
+        $counts = [
+            'happy' => 0,
+            'good' => 0,
+            'neutral' => 0,
+            'tired' => 0,
+            'sad' => 0,
+        ];
+
+        $trend = [];
+
+        foreach ($checkins as $checkin) {
+            $moodName = $checkin->mood?->mood_name ?? 'Neutral';
+            $moodKey = Str::lower($moodName);
+
+            if (array_key_exists($moodKey, $counts)) {
+                $counts[$moodKey] += 1;
+            }
+
+            $trend[] = [
+                'date' => $checkin->checkin_date?->toDateString() ?? (string) $checkin->checkin_date,
+                'mood' => $moodKey,
+                'mood_name' => $moodName,
+                'score' => self::MOOD_SCORES[$moodKey] ?? 3,
+            ];
+        }
+
+        $totalCheckins = $checkins->count();
+        $topMoodKey = null;
+        $topMoodCount = 0;
+
+        foreach ($counts as $moodKey => $count) {
+            if ($count > $topMoodCount) {
+                $topMoodCount = $count;
+                $topMoodKey = $moodKey;
+            }
+        }
+
+        $positiveCount = $counts['happy'] + $counts['good'];
+        $positiveShare = $totalCheckins > 0
+            ? (int) round(($positiveCount / $totalCheckins) * 100)
+            : 0;
+
+        return response()->json([
+            'period' => $periodDays,
+            'total_checkins' => $totalCheckins,
+            'counts' => $counts,
+            'top_mood' => $topMoodKey ? [
+                'key' => $topMoodKey,
+                'mood_name' => ucfirst($topMoodKey),
+                'count' => $topMoodCount,
+                'percentage' => (int) round(($topMoodCount / $totalCheckins) * 100),
+            ] : null,
+            'positive_count' => $positiveCount,
+            'positive_share' => $positiveShare,
+            'trend' => $trend,
+            'scores' => self::MOOD_SCORES,
+        ]);
+    }
+}

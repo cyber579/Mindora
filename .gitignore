@@ -1,0 +1,35 @@
+# Laravel & Composer / Node
+/vendor
+/node_modules
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/database/*.sqlite
+
+# Environment & Secrets
+.env
+.env.backup
+.env.production
+/auth.json
+
+# Logs & Caches
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+_ide_helper.php
+
+# OS & IDE / Editor
+.DS_Store
+Thumbs.db
+/.vscode
+/.idea
+/.cursor/
+/.codex
+/.zed
+/.nova
+.phpactor.json
+Homestead.json
+Homestead.yaml

@@ -1,0 +1,361 @@
+/* ==========================================================================
+   MINDORA — MOOD STATISTICS PAGE (Page 8)
+   Fetches server-computed mood metrics from GET /api/statistics (calculated
+   exclusively from mood_checkins) and draws Doughnut, Bar, and Line charts.
+   ========================================================================== */
+
+let selectedStatsPeriodDays = 30;
+const activeChartInstances = {
+  doughnut: null,
+  bar: null,
+  line: null
+};
+
+/**
+ * Destroys any existing Chart.js instances before drawing fresh ones
+ * so canvas elements do not overlap or leak memory.
+ */
+function destroyExistingCharts() {
+  Object.keys(activeChartInstances).forEach((key) => {
+    if (activeChartInstances[key]) {
+      activeChartInstances[key].destroy();
+      activeChartInstances[key] = null;
+    }
+  });
+}
+
+/**
+ * Fetches statistics for the active period and renders #page-statistics.
+ */
+async function renderStatisticsPage() {
+  const container = document.getElementById("page-statistics");
+  if (!container || !getCurrentUser()) return;
+
+  destroyExistingCharts();
+
+  container.innerHTML = `
+    <div class="card">
+      <p class="page-subtitle">Calculating your mood insights...</p>
+    </div>
+  `;
+
+  try {
+    const stats = await apiRequest(`/api/statistics?period=${selectedStatsPeriodDays}`);
+    if (!getCurrentUser()) return;
+
+    const periods = [7, 30, 90];
+    const totalCheckins = stats.total_checkins || 0;
+    const counts = stats.counts || { happy: 0, good: 0, neutral: 0, tired: 0, sad: 0 };
+    const topMoodInfo = stats.top_mood ? MOOD_CATEGORIES[stats.top_mood.key] : null;
+    const topMoodCount = stats.top_mood ? stats.top_mood.count : 0;
+    const topMoodPercent = stats.top_mood ? stats.top_mood.percentage : 0;
+    const positiveShare = stats.positive_share || 0;
+    const positiveCount = stats.positive_count || 0;
+
+    container.innerHTML = `
+      <div class="page-header">
+        <div>
+          <p class="page-eyebrow">EMOTIONAL INSIGHTS</p>
+          <h1 id="statisticsPageTitle" class="page-title">Mood Statistics</h1>
+          <p class="page-subtitle">
+            A gentle visual summary calculated exclusively from your daily Mood Check-ins.
+          </p>
+        </div>
+      </div>
+
+      <div class="stats-filter-row">
+        <div class="period-pills" role="group" aria-label="Statistics time period">
+          ${periods
+            .map(
+              (days) => `
+                <button
+                  type="button"
+                  class="period-pill-btn ${selectedStatsPeriodDays === days ? "is-active" : ""}"
+                  data-stats-period="${days}"
+                >
+                  Last ${days} Days
+                </button>
+              `
+            )
+            .join("")}
+        </div>
+      </div>
+
+      ${
+        totalCheckins === 0
+          ? `
+            <div class="empty-state">
+              <div class="empty-state-emoji" aria-hidden="true">📊</div>
+              <h2 class="empty-state-title">No check-ins in the last ${selectedStatsPeriodDays} days</h2>
+              <p class="empty-state-text">
+                Complete daily Mood Check-ins to see your mood distribution, frequency, and emotional trends over time.
+              </p>
+              <button type="button" class="btn btn-primary" data-navigate="mood">
+                Go to Mood Check-in
+              </button>
+            </div>
+          `
+          : `
+            <div class="stats-summary-grid">
+              <article class="card stat-kpi-card stat-kpi-card--mint">
+                <span class="stat-kpi-label">Total Mood Check-ins</span>
+                <div class="stat-kpi-value">${totalCheckins}</div>
+                <span class="stat-kpi-subtext">Recorded in the last ${selectedStatsPeriodDays} days</span>
+              </article>
+
+              <article class="card stat-kpi-card stat-kpi-card--blue">
+                <span class="stat-kpi-label">Most Frequent Mood</span>
+                <div class="stat-kpi-value">
+                  <span>${topMoodInfo ? topMoodInfo.emoji : "—"}</span>
+                  <span>${topMoodInfo ? escapeHtml(topMoodInfo.label) : "None"}</span>
+                </div>
+                <span class="stat-kpi-subtext">
+                  ${topMoodInfo ? `${topMoodCount} check-ins (${topMoodPercent}%)` : ""}
+                </span>
+              </article>
+
+              <article class="card stat-kpi-card stat-kpi-card--lavender">
+                <span class="stat-kpi-label">Happy & Good Days</span>
+                <div class="stat-kpi-value">${positiveShare}%</div>
+                <span class="stat-kpi-subtext">${positiveCount} uplifting or steady days</span>
+              </article>
+            </div>
+
+            <div class="charts-grid">
+              <article class="card chart-card">
+                <div>
+                  <h2 class="chart-card-title">Mood Distribution</h2>
+                  <p class="chart-card-subtitle">Share of each mood across your check-ins</p>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="moodDoughnutChart" aria-label="Mood distribution doughnut chart"></canvas>
+                </div>
+              </article>
+
+              <article class="card chart-card">
+                <div>
+                  <h2 class="chart-card-title">Mood Frequency</h2>
+                  <p class="chart-card-subtitle">How many times each mood was recorded</p>
+                </div>
+                <div class="chart-canvas-wrap">
+                  <canvas id="moodBarChart" aria-label="Mood frequency bar chart"></canvas>
+                </div>
+              </article>
+
+              <article class="card chart-card chart-card--wide">
+                <div>
+                  <h2 class="chart-card-title">Mood Trends Over Time</h2>
+                  <p class="chart-card-subtitle">Your emotional rhythm from Sad (1) to Happy (5)</p>
+                </div>
+                <div class="chart-canvas-wrap chart-canvas-wrap--tall">
+                  <canvas id="moodTrendChart" aria-label="Mood trends line chart"></canvas>
+                </div>
+              </article>
+            </div>
+          `
+      }
+    `;
+
+    container.querySelectorAll("[data-stats-period]").forEach((button) => {
+      button.addEventListener("click", () => {
+        selectedStatsPeriodDays = Number(button.getAttribute("data-stats-period"));
+        renderStatisticsPage();
+      });
+    });
+
+    if (totalCheckins > 0) {
+      renderStatisticsCharts({ counts, trend: stats.trend || [] });
+    }
+  } catch (error) {
+    if (error.status === 401) return;
+    container.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-state-emoji" aria-hidden="true">📊</div>
+        <h2 class="empty-state-title">Could not load statistics</h2>
+        <p class="empty-state-text">${escapeHtml(error.message)}</p>
+        <button type="button" class="btn btn-primary" id="retryStatsBtn">Try Again</button>
+      </div>
+    `;
+    document.getElementById("retryStatsBtn")?.addEventListener("click", renderStatisticsPage);
+  }
+}
+
+/**
+ * Draws the Doughnut, Bar, and Line charts using Chart.js.
+ */
+function renderStatisticsCharts(stats) {
+  if (typeof window.Chart === "undefined") {
+    showToast("Chart.js could not load (check internet connection).", "error");
+    return;
+  }
+
+  const moodOrder = ["happy", "good", "neutral", "tired", "sad"];
+  const labels = moodOrder.map((key) => `${MOOD_CATEGORIES[key].emoji} ${MOOD_CATEGORIES[key].label}`);
+  const values = moodOrder.map((key) => stats.counts[key] || 0);
+  const bgColors = moodOrder.map((key) => MOOD_CATEGORIES[key].chartColor);
+  const borderColors = moodOrder.map((key) => MOOD_CATEGORIES[key].chartBorder);
+
+  const sharedFont = {
+    family: "Inter, DM Sans, system-ui, sans-serif",
+    color: "#484451"
+  };
+
+  // 1. Doughnut Chart (Mood Distribution)
+  const doughnutCanvas = document.getElementById("moodDoughnutChart");
+  if (doughnutCanvas) {
+    activeChartInstances.doughnut = new Chart(doughnutCanvas, {
+      type: "doughnut",
+      data: {
+        labels,
+        datasets: [
+          {
+            data: values,
+            backgroundColor: bgColors,
+            borderColor: borderColors,
+            borderWidth: 2,
+            hoverOffset: 6
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: "62%",
+        plugins: {
+          legend: {
+            position: "bottom",
+            labels: {
+              color: sharedFont.color,
+              padding: 16,
+              usePointStyle: true,
+              font: { family: sharedFont.family, size: 12 }
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // 2. Bar Chart (Mood Frequency)
+  const barCanvas = document.getElementById("moodBarChart");
+  if (barCanvas) {
+    activeChartInstances.bar = new Chart(barCanvas, {
+      type: "bar",
+      data: {
+        labels,
+        datasets: [
+          {
+            label: "Check-ins",
+            data: values,
+            backgroundColor: bgColors,
+            borderColor: borderColors,
+            borderWidth: 2,
+            borderRadius: 10,
+            maxBarThickness: 54
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false }
+        },
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: {
+              stepSize: 1,
+              color: "#88838F",
+              font: { family: sharedFont.family }
+            },
+            grid: { color: "#ECE7EE" }
+          },
+          x: {
+            ticks: {
+              color: sharedFont.color,
+              font: { family: sharedFont.family, size: 12 }
+            },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+
+  // 3. Line Chart (Mood Trends Over Time)
+  const trendCanvas = document.getElementById("moodTrendChart");
+  if (trendCanvas) {
+    const trendEntries = stats.trend || [];
+    const trendLabels = trendEntries.map((entry) => formatShortDate(entry.date));
+    const trendValues = trendEntries.map((entry) => entry.score);
+
+    activeChartInstances.line = new Chart(trendCanvas, {
+      type: "line",
+      data: {
+        labels: trendLabels,
+        datasets: [
+          {
+            label: "Daily Mood",
+            data: trendValues,
+            borderColor: "#7C67A8",
+            backgroundColor: "rgba(232, 223, 245, 0.45)",
+            pointBackgroundColor: trendEntries.map(
+              (entry) => (MOOD_CATEGORIES[entry.mood] || MOOD_CATEGORIES.neutral).chartBorder
+            ),
+            pointBorderColor: "#FFFCFA",
+            pointBorderWidth: 2,
+            pointRadius: 5,
+            pointHoverRadius: 7,
+            tension: 0.35,
+            fill: true
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => {
+                const entry = trendEntries[context.dataIndex];
+                const moodInfo = MOOD_CATEGORIES[entry.mood] || MOOD_CATEGORIES.neutral;
+                return ` ${moodInfo.emoji} ${moodInfo.label}`;
+              }
+            }
+          }
+        },
+        scales: {
+          y: {
+            min: 1,
+            max: 5,
+            ticks: {
+              stepSize: 1,
+              color: "#88838F",
+              callback: (value) => {
+                const map = {
+                  1: "😢 Sad",
+                  2: "😔 Tired",
+                  3: "😐 Neutral",
+                  4: "🙂 Good",
+                  5: "😄 Happy"
+                };
+                return map[value] || value;
+              }
+            },
+            grid: { color: "#ECE7EE" }
+          },
+          x: {
+            ticks: {
+              maxTicksLimit: 8,
+              color: "#88838F"
+            },
+            grid: { display: false }
+          }
+        }
+      }
+    });
+  }
+}
