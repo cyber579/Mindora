@@ -13,6 +13,7 @@
 .env
 .env.backup
 .env.production
+.env.docker
 /auth.json
 
 # Logs & Caches

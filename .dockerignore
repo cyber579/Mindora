@@ -1,0 +1,68 @@
+# ==============================================================================
+# .dockerignore — Daftar file/folder yang TIDAK ikut dikirim ke Docker build
+# Tujuannya agar ukuran image kecil, build cepat, dan rahasia (.env) tetap aman.
+# ==============================================================================
+
+# Riwayat Git dan konfigurasi editor/IDE
+.git
+.gitignore
+.gitattributes
+.editorconfig
+.vscode
+.idea
+.cursor
+.codex
+.zed
+.nova
+.DS_Store
+Thumbs.db
+
+# File environment & kredensial (JANGAN pernah menyalin file .env asli ke image)
+.env
+.env.*
+!.env.docker.example
+auth.json
+
+# Dependency lokal & cache testing (vendor dan cache akan dibuat ulang oleh Dockerfile)
+vendor
+node_modules
+tests
+phpunit.xml
+.phpunit.cache
+.phpunit.result.cache
+bootstrap/cache/*.php
+
+# Konfigurasi Docker sendiri tidak perlu disalin masuk ke dalam aplikasi Laravel
+Dockerfile
+compose.yaml
+docker
+.dockerignore
+
+# Abaikan symlink Windows public/storage agar tidak error di container Linux
+# (symlink public/storage akan dibuat ulang secara bersih di dalam Dockerfile)
+public/storage
+
+# File log, cache, session, dan upload lokal di host tidak dibawa ke image
+*.log
+storage/logs/*.log
+storage/app/public/*
+!storage/app/public/.gitignore
+storage/app/private/*
+!storage/app/private/.gitignore
+storage/framework/cache/data/*
+!storage/framework/cache/data/.gitignore
+storage/framework/sessions/*
+!storage/framework/sessions/.gitignore
+storage/framework/testing/*
+storage/framework/views/*
+!storage/framework/views/.gitignore
+
+# File prototipe standalone lama di root (Laravel memakai public/ dan resources/views/)
+index.html
+server.js
+start-mindora.bat
+README.md
+css
+js
+data
+assets

@@ -1,0 +1,142 @@
+# ==============================================================================
+# compose.yaml — Orkestrasi 5 service Docker untuk Mindora Laravel
+# Catatan penting: Selalu jalankan dengan "--env-file .env.docker" agar Docker
+# memakai .env.docker (bukan .env lokal milik host).
+# ==============================================================================
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. APP (PHP-FPM 8.5 + Laravel 13)
+  # Menjalankan kode PHP Laravel. Tidak membuka port ke luar; hanya diakses Nginx.
+  # ----------------------------------------------------------------------------
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+    container_name: mindora_app
+    restart: unless-stopped
+    env_file:
+      - .env.docker
+    volumes:
+      # Menyimpan foto profil yang di-upload user secara permanen di named volume
+      - mindora_storage_public:/var/www/html/storage/app/public
+    depends_on:
+      mysql:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pidof php-fpm || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+    networks:
+      - mindora_net
+
+  # ----------------------------------------------------------------------------
+  # 2. NGINX (Web Server)
+  # Pintu masuk HTTP aplikasi. Melayani folder public/, /storage/, dan meneruskan
+  # request PHP ke service "app:9000". Hanya dibuka di localhost (127.0.0.1).
+  # ----------------------------------------------------------------------------
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: mindora_nginx
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8080}:80"
+    volumes:
+      - ./public:/var/www/html/public:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+      - mindora_storage_public:/var/www/html/storage/app/public:ro
+    depends_on:
+      app:
+        condition: service_healthy
+    networks:
+      - mindora_net
+
+  # ----------------------------------------------------------------------------
+  # 3. MYSQL 8.4 (Database Server)
+  # Tidak membuka port ke host/publik demi keamanan; hanya bisa diakses dari
+  # jaringan internal mindora_net oleh service "app" dan "phpmyadmin".
+  # ----------------------------------------------------------------------------
+  mysql:
+    image: mysql:8.4
+    container_name: mindora_mysql
+    restart: unless-stopped
+    # Mengizinkan trigger ownership tabel journals dibuat saat binary logging aktif
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --log-bin-trust-function-creators=1
+    env_file:
+      - .env.docker
+    environment:
+      MYSQL_DATABASE: ${DB_DATABASE}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+    volumes:
+      # Data database tersimpan permanen meskipun container dihapus/dibangun ulang
+      - mindora_mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - mindora_net
+
+  # ----------------------------------------------------------------------------
+  # 4. PHPMYADMIN (Administrasi Database — Opsional via profile "tools")
+  # Tidak otomatis menyala saat "up" biasa, dan hanya dibuka di 127.0.0.1.
+  # ----------------------------------------------------------------------------
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+    container_name: mindora_phpmyadmin
+    profiles:
+      - tools
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${PMA_PORT:-8081}:80"
+    env_file:
+      - .env.docker
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - mindora_net
+
+  # ----------------------------------------------------------------------------
+  # 5. CLOUDFLARE TUNNEL (Disediakan untuk fase deployment publik nanti)
+  # Menggunakan profile "tunnel" agar tetap nonaktif saat development lokal.
+  # ----------------------------------------------------------------------------
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: mindora_cloudflared
+    profiles:
+      - tunnel
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file:
+      - .env.docker
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
+    depends_on:
+      - nginx
+    networks:
+      - mindora_net
+
+# ==============================================================================
+# VOLUMES — Penyimpanan persisten independen dari lifecycle container
+# ==============================================================================
+volumes:
+  mindora_mysql_data:
+  mindora_storage_public:
+
+# ==============================================================================
+# NETWORKS — Jaringan bridge khusus agar antar-service saling mengenal via nama
+# ==============================================================================
+networks:
+  mindora_net:
+    driver: bridge
