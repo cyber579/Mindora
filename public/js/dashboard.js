@@ -69,7 +69,7 @@ async function renderDashboardPage() {
           const moodInfo = MOOD_CATEGORIES[todayCheckin.mood] || MOOD_CATEGORIES.neutral;
           return `
             <div class="today-mood-display">
-              <span class="today-mood-emoji" aria-hidden="true">${moodInfo.emoji}</span>
+              <span class="today-mood-emoji" aria-hidden="true">${getMoodBunnySvg(moodInfo.key, "bunny-mascot--md")}</span>
               <div>
                 <div class="today-mood-name">${escapeHtml(moodInfo.label)}</div>
                 <p class="today-mood-note">${escapeHtml(todayCheckin.motivationalMessage)}</p>
@@ -82,7 +82,7 @@ async function renderDashboardPage() {
         })()
       : `
           <div class="today-mood-display">
-            <span class="today-mood-emoji" aria-hidden="true">🌿</span>
+            <span class="today-mood-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--md")}</span>
             <div>
               <div class="today-mood-name">No check-in yet today</div>
               <p class="today-mood-note">Take a quiet moment to notice how you feel.</p>
@@ -127,17 +127,25 @@ async function renderDashboardPage() {
 
     container.innerHTML = `
       <div class="dashboard-welcome">
-        <div>
-          <div class="dashboard-date-pill">
-            <span aria-hidden="true">☀️</span>
-            <span>${escapeHtml(formatLongDate(todayKey))}</span>
+        <div class="dashboard-welcome-main">
+          <div class="dashboard-welcome-bunny" aria-hidden="true">
+            ${todayCheckin ? getMoodBunnySvg(todayCheckin.mood, "bunny-mascot--md") : getCalmBunnyStickerSvg("bunny-mascot--md")}
           </div>
-          <h1 id="dashboardGreeting" class="dashboard-greeting">
-            ${getTimeGreeting()}, ${welcomePhrase}, ${firstName}!
-          </h1>
-          <p class="dashboard-intro">
-            Every day is a new opportunity to understand yourself. How are you feeling today?
-          </p>
+          <div>
+            <div class="dashboard-date-row">
+              <div class="dashboard-date-pill">
+                <span aria-hidden="true">☁️</span>
+                <span>${escapeHtml(formatLongDate(todayKey))}</span>
+              </div>
+              <span class="handwritten-tag" aria-hidden="true">my cozy space ♡</span>
+            </div>
+            <h1 id="dashboardGreeting" class="dashboard-greeting">
+              ${getTimeGreeting()}, ${welcomePhrase}, ${firstName}!
+            </h1>
+            <p class="dashboard-intro">
+              Every day is a new opportunity to understand yourself. How are you feeling today?
+            </p>
+          </div>
         </div>
         <button type="button" class="btn btn-primary" data-navigate="${todayCheckin ? "journal-editor" : "mood"}">
           ${todayCheckin ? "Write a Journal" : "Check In Now"}
@@ -163,7 +171,7 @@ async function renderDashboardPage() {
               <h2 class="dash-card-title">Mood Check-in</h2>
               <span class="dash-badge">Daily Reflection</span>
             </div>
-            <p class="page-subtitle" style="margin-top: 10px;">
+            <p class="dash-card-copy">
               ${
                 todayCheckin
                   ? "You have already checked in today. Remember, you can still write freely in your journal anytime."
@@ -171,7 +179,7 @@ async function renderDashboardPage() {
               }
             </p>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 10px;">
+          <div class="dash-card-actions">
             <button type="button" class="btn btn-primary" data-navigate="mood">
               ${todayCheckin ? "Review Today's Message" : "Record Today's Mood"}
             </button>
@@ -211,7 +219,7 @@ async function renderDashboardPage() {
               .map(
                 (day) => `
                   <div class="day-pill" title="${escapeHtml(day.dateKey)}">
-                    <span class="day-pill-emoji">${day.moodInfo ? day.moodInfo.emoji : "·"}</span>
+                    <span class="day-pill-emoji">${day.moodInfo ? getMoodBunnySvg(day.moodInfo.key, "bunny-mascot--xs") : "·"}</span>
                     <span class="day-pill-label">${escapeHtml(day.label)}</span>
                   </div>
                 `

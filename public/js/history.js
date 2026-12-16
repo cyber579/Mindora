@@ -42,7 +42,7 @@ async function renderHistoryPage() {
         userCheckins.length === 0
           ? `
             <div class="empty-state">
-              <div class="empty-state-emoji" aria-hidden="true">🌱</div>
+              <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
               <h2 class="empty-state-title">No mood history yet</h2>
               <p class="empty-state-text">
                 Once you complete your first daily Mood Check-in, your emotional calendar and timeline will bloom here.
@@ -115,7 +115,7 @@ async function renderHistoryPage() {
     if (error.status === 401) return;
     container.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-emoji" aria-hidden="true">🌱</div>
+        <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
         <h2 class="empty-state-title">Could not load mood history</h2>
         <p class="empty-state-text">${escapeHtml(error.message)}</p>
         <button type="button" class="btn btn-primary" id="retryHistoryBtn">Try Again</button>
@@ -150,6 +150,8 @@ function renderHistoryCalendar(userCheckins) {
     cellsHtml.push(`<div class="calendar-day calendar-day--empty" aria-hidden="true"></div>`);
   }
 
+  const todayKey = getTodayDateKey();
+
   for (let day = 1; day <= daysInMonth; day++) {
     const dateKey = `${historyViewYear}-${String(historyViewMonth + 1).padStart(2, "0")}-${String(
       day
@@ -157,18 +159,21 @@ function renderHistoryCalendar(userCheckins) {
     const entry = checkinByDate.get(dateKey);
     const moodInfo = entry ? MOOD_CATEGORIES[entry.mood] : null;
     const isSelected = historySelectedDate === dateKey;
+    const isToday = dateKey === todayKey;
 
     cellsHtml.push(`
       <button
         type="button"
         class="calendar-day ${moodInfo ? `calendar-day--${moodInfo.key}` : ""} ${
+          isToday ? "calendar-day--today" : ""
+        } ${
           isSelected ? "is-selected" : ""
         }"
         data-calendar-date="${dateKey}"
         title="${moodInfo ? `${formatShortDate(dateKey)}: ${moodInfo.label}` : formatShortDate(dateKey)}"
       >
         <span class="calendar-day-num">${day}</span>
-        <span class="calendar-day-emoji">${moodInfo ? moodInfo.emoji : ""}</span>
+        <span class="calendar-day-emoji">${moodInfo ? getMoodBunnySvg(moodInfo.key, "bunny-mascot--xs") : ""}</span>
       </button>
     `);
   }
@@ -189,11 +194,11 @@ function renderHistoryCalendar(userCheckins) {
     </div>
 
     <div class="calendar-legend">
-      <span>😄 Happy</span>
-      <span>🙂 Good</span>
-      <span>😐 Neutral</span>
-      <span>😔 Tired</span>
-      <span>😢 Sad</span>
+      <span class="calendar-legend-item">${getMoodBunnySvg("happy", "bunny-mascot--xs")} Happy</span>
+      <span class="calendar-legend-item">${getMoodBunnySvg("good", "bunny-mascot--xs")} Good</span>
+      <span class="calendar-legend-item">${getMoodBunnySvg("neutral", "bunny-mascot--xs")} Neutral</span>
+      <span class="calendar-legend-item">${getMoodBunnySvg("tired", "bunny-mascot--xs")} Tired</span>
+      <span class="calendar-legend-item">${getMoodBunnySvg("sad", "bunny-mascot--xs")} Sad</span>
     </div>
   `;
 
@@ -252,7 +257,7 @@ function renderHistoryTimeline(userCheckins) {
   if (filtered.length === 0) {
     timelineList.innerHTML = `
       <div class="empty-state">
-        <div class="empty-state-emoji" aria-hidden="true">📅</div>
+        <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
         <h3 class="empty-state-title">No mood check-in recorded on this date</h3>
         <p class="empty-state-text">
           Select another day on the calendar or click “Show All” to browse your complete timeline.
@@ -266,11 +271,16 @@ function renderHistoryTimeline(userCheckins) {
     .map((entry) => {
       const moodInfo = MOOD_CATEGORIES[entry.mood] || MOOD_CATEGORIES.neutral;
       return `
-        <article class="timeline-item">
+        <article class="timeline-item ${historySelectedDate ? "timeline-item--focused" : ""}">
           <div class="timeline-mood-badge timeline-mood-badge--${moodInfo.key}" aria-hidden="true">
-            ${moodInfo.emoji}
+            ${getMoodBunnySvg(moodInfo.key, historySelectedDate ? "bunny-mascot--md" : "bunny-mascot--sm")}
           </div>
           <div class="timeline-content">
+            ${
+              historySelectedDate
+                ? `<span class="timeline-selected-caption" aria-hidden="true">selected day reflection ♡</span>`
+                : ""
+            }
             <div class="timeline-top">
               <span class="timeline-mood-name">${escapeHtml(moodInfo.label)}</span>
               <span class="timeline-date">${escapeHtml(formatLongDate(entry.date))}</span>

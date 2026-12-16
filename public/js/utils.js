@@ -294,3 +294,121 @@ function closeModal() {
     backdrop.classList.add("is-hidden");
   }
 }
+
+/**
+ * Returns a consistent kawaii bunny mascot SVG sharing one base silhouette and
+ * proportions across all 5 moods, changing only pastel aura and facial expression.
+ */
+function getMoodBunnySvg(moodKey, sizeClass = "") {
+  const palettes = {
+    happy: { halo: "#FFF1CE", earInner: "#FAD1E6", cheek: "#F9AECB", accent: "#F5C451" },
+    good: { halo: "#E3F6EE", earInner: "#FAD1E6", cheek: "#F9B8D4", accent: "#78BFA3" },
+    neutral: { halo: "#DCEBFF", earInner: "#FAD1E6", cheek: "#F4C2DC", accent: "#88B5EE" },
+    tired: { halo: "#F9E3F0", earInner: "#F5C2DE", cheek: "#F2AFCF", accent: "#B99AEF" },
+    sad: { halo: "#EDE5FF", earInner: "#F5C6E2", cheek: "#EBBAD7", accent: "#8FB8F8" }
+  };
+
+  const c = palettes[moodKey] || palettes.neutral;
+  let faceMarkup = "";
+
+  switch (moodKey) {
+    case "happy":
+      faceMarkup = `
+        <path d="M40 60 Q45 53 50 60" stroke="#29204F" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <path d="M70 60 Q75 53 80 60" stroke="#29204F" stroke-width="3.2" stroke-linecap="round" fill="none"/>
+        <ellipse cx="37" cy="67" rx="5.2" ry="3.2" fill="${c.cheek}"/>
+        <ellipse cx="83" cy="67" rx="5.2" ry="3.2" fill="${c.cheek}"/>
+        <path d="M54 67 Q60 75 66 67" stroke="#29204F" stroke-width="3" stroke-linecap="round" fill="#F9B8D4"/>
+        <path d="M94 26 l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="${c.accent}"/>
+      `;
+      break;
+    case "good":
+      faceMarkup = `
+        <circle cx="45" cy="59" r="3.8" fill="#29204F"/>
+        <circle cx="75" cy="59" r="3.8" fill="#29204F"/>
+        <circle cx="43.8" cy="57.6" r="1.3" fill="#FFFFFF"/>
+        <circle cx="73.8" cy="57.6" r="1.3" fill="#FFFFFF"/>
+        <ellipse cx="37" cy="67" rx="5" ry="3" fill="${c.cheek}"/>
+        <ellipse cx="83" cy="67" rx="5" ry="3" fill="${c.cheek}"/>
+        <path d="M54.5 67 Q60 72 65.5 67" stroke="#29204F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M90 31c0-2.6 3.2-4.2 5-1.6 1.8-2.6 5-1 5 1.6 0 3-5 6.4-5 6.4s-5-3.4-5-6.4Z" fill="#F4A3C8"/>
+      `;
+      break;
+    case "tired":
+      faceMarkup = `
+        <path d="M39 59 Q45 64 51 59" stroke="#29204F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M69 59 Q75 64 81 59" stroke="#29204F" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse cx="37" cy="67" rx="4.8" ry="2.8" fill="${c.cheek}" opacity="0.85"/>
+        <ellipse cx="83" cy="67" rx="4.8" ry="2.8" fill="${c.cheek}" opacity="0.85"/>
+        <ellipse cx="60" cy="69" rx="3" ry="3.6" fill="#F9D5E5" stroke="#29204F" stroke-width="2.4"/>
+        <text x="89" y="34" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="${c.accent}">z</text>
+        <text x="97" y="25" font-family="Fredoka, sans-serif" font-size="10" font-weight="700" fill="${c.accent}">z</text>
+      `;
+      break;
+    case "sad":
+      faceMarkup = `
+        <path d="M40 53 L50 55.5" stroke="#29204F" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M80 53 L70 55.5" stroke="#29204F" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="45" cy="61" r="3.7" fill="#29204F"/>
+        <circle cx="75" cy="61" r="3.7" fill="#29204F"/>
+        <circle cx="44" cy="59.5" r="1.4" fill="#FFFFFF"/>
+        <circle cx="74" cy="59.5" r="1.4" fill="#FFFFFF"/>
+        <path d="M42 66.5 Q40 72 43 73.5 Q46 72 44 66.5 Z" fill="${c.accent}"/>
+        <ellipse cx="36" cy="68" rx="4.6" ry="2.7" fill="${c.cheek}" opacity="0.75"/>
+        <ellipse cx="84" cy="68" rx="4.6" ry="2.7" fill="${c.cheek}" opacity="0.75"/>
+        <path d="M54.5 71 Q60 66.5 65.5 71" stroke="#29204F" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      `;
+      break;
+    default:
+      // neutral
+      faceMarkup = `
+        <circle cx="45" cy="60" r="3.4" fill="#29204F"/>
+        <circle cx="75" cy="60" r="3.4" fill="#29204F"/>
+        <circle cx="44" cy="58.8" r="1.1" fill="#FFFFFF"/>
+        <circle cx="74" cy="58.8" r="1.1" fill="#FFFFFF"/>
+        <ellipse cx="37" cy="67" rx="4.5" ry="2.7" fill="${c.cheek}" opacity="0.8"/>
+        <ellipse cx="83" cy="67" rx="4.5" ry="2.7" fill="${c.cheek}" opacity="0.8"/>
+        <line x1="55" y1="68" x2="65" y2="68" stroke="#29204F" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="94" cy="31" r="4" fill="${c.accent}" opacity="0.75"/>
+      `;
+  }
+
+  return `
+    <svg class="bunny-mascot ${escapeHtml(sizeClass)}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="62" r="50" fill="${c.halo}" stroke="#FFFFFF" stroke-width="4"/>
+      <ellipse cx="44" cy="30" rx="9.5" ry="22" transform="rotate(-11 44 30)" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="44" cy="30" rx="4.6" ry="14" transform="rotate(-11 44 30)" fill="${c.earInner}"/>
+      <ellipse cx="76" cy="30" rx="9.5" ry="22" transform="rotate(11 76 30)" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="76" cy="30" rx="4.6" ry="14" transform="rotate(11 76 30)" fill="${c.earInner}"/>
+      <ellipse cx="60" cy="64" rx="32" ry="27" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="60" cy="63.5" rx="2.4" ry="1.7" fill="#F29EC8"/>
+      ${faceMarkup}
+    </svg>
+  `;
+}
+
+/**
+ * Returns a gentle dreamy waiting bunny sticker for empty/unchecked UI cards.
+ */
+function getCalmBunnyStickerSvg(className = "") {
+  return `
+    <svg class="bunny-mascot ${escapeHtml(className)}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="62" r="50" fill="#EDE5FF" stroke="#FFFFFF" stroke-width="4"/>
+      <ellipse cx="44" cy="30" rx="9.5" ry="22" transform="rotate(-11 44 30)" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="44" cy="30" rx="4.6" ry="14" transform="rotate(-11 44 30)" fill="#F9E3F0"/>
+      <ellipse cx="76" cy="30" rx="9.5" ry="22" transform="rotate(11 76 30)" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="76" cy="30" rx="4.6" ry="14" transform="rotate(11 76 30)" fill="#F9E3F0"/>
+      <ellipse cx="60" cy="64" rx="32" ry="27" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <circle cx="45" cy="59" r="3.4" fill="#29204F"/>
+      <circle cx="75" cy="59" r="3.4" fill="#29204F"/>
+      <circle cx="44" cy="57.8" r="1.2" fill="#FFFFFF"/>
+      <circle cx="74" cy="57.8" r="1.2" fill="#FFFFFF"/>
+      <ellipse cx="37" cy="66.5" rx="5" ry="3" fill="#F9B8D4"/>
+      <ellipse cx="83" cy="66.5" rx="5" ry="3" fill="#F9B8D4"/>
+      <ellipse cx="60" cy="63.5" rx="2.4" ry="1.7" fill="#F29EC8"/>
+      <path d="M55 67.5 Q60 72 65 67.5" stroke="#29204F" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+      <path d="M24 30 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#B99AEF"/>
+      <path d="M93 26 l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" fill="#FFF1CE" stroke="#B99AEF" stroke-width="1.2"/>
+    </svg>
+  `;
+}

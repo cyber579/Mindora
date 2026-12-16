@@ -1,83 +1,155 @@
 /* ==========================================================================
    DASHBOARD PAGE STYLES
-   Identity: Warm cream, off-white, soft lavender, and mint accents
+   Theme: Clean Two-Column Dreamy Pastel Lavender & Minimal Scrapbook Layout
    ========================================================================== */
 
 .dashboard-welcome {
-  background: linear-gradient(135deg, rgba(250, 244, 232, 0.95), rgba(232, 223, 245, 0.65));
-  border: 1px solid var(--border-soft);
+  position: relative;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(237, 229, 255, 0.88) 65%, rgba(249, 227, 240, 0.52) 100%);
+  border: 1.5px solid var(--border-lavender-strong);
   border-radius: 24px;
-  padding: 28px 30px;
-  margin-bottom: 24px;
+  padding: 30px 32px;
+  margin-bottom: 26px;
   box-shadow: var(--shadow-soft);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 18px;
+  gap: 22px;
+}
+
+/* Minimal washi-tape scrapbook accent on the greeting banner */
+.dashboard-welcome::before {
+  content: "";
+  position: absolute;
+  top: -8px;
+  left: 34px;
+  width: 72px;
+  height: 15px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(237, 229, 255, 0.95),
+    rgba(237, 229, 255, 0.95) 6px,
+    rgba(185, 154, 239, 0.35) 6px,
+    rgba(185, 154, 239, 0.35) 12px
+  );
+  border: 1px solid rgba(185, 154, 239, 0.35);
+  transform: rotate(-2deg);
+}
+
+.dashboard-welcome-main {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.dashboard-welcome-bunny {
+  background: linear-gradient(155deg, var(--soft-lavender), var(--white));
+  border: 2px solid var(--white);
+  border-radius: 22px;
+  padding: 8px;
+  box-shadow: var(--shadow-sticker);
+  transform: rotate(-2deg);
+}
+
+.dashboard-date-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 10px;
 }
 
 .dashboard-date-pill {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
+  gap: 7px;
+  padding: 5px 14px;
   border-radius: var(--radius-pill);
-  background-color: rgba(255, 252, 250, 0.88);
-  border: 1px solid var(--border-soft);
+  background-color: var(--white);
+  border: 1.5px solid var(--border-lavender);
   font-size: 0.82rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
-  margin-bottom: 10px;
 }
 
 .dashboard-greeting {
-  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  font-size: clamp(1.5rem, 2.5vw, 2rem);
   font-weight: 700;
 }
 
 .dashboard-intro {
   margin-top: 8px;
   color: var(--text-secondary);
-  max-width: 560px;
+  max-width: 540px;
   font-size: 0.96rem;
 }
 
+/* Clean, spacious 2-column grid */
 .dashboard-grid {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
 }
 
 .dash-card {
+  position: relative;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 16px;
+  gap: 18px;
+  padding: 26px 28px;
+  border-radius: 22px;
+  border: 1.5px solid var(--border-lavender);
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.96) 0%, rgba(237, 229, 255, 0.52) 100%);
+  box-shadow: var(--shadow-soft);
 }
 
+/* Row 1: Mood Summary + Check-in Shortcut */
 .dash-card--today {
-  grid-column: span 5;
-  background: linear-gradient(155deg, rgba(255, 252, 250, 0.96), rgba(221, 241, 234, 0.55));
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(237, 229, 255, 0.62) 100%);
 }
 
 .dash-card--checkin-cta {
-  grid-column: span 7;
-  background: linear-gradient(145deg, rgba(232, 223, 245, 0.72), rgba(220, 234, 247, 0.65));
+  background: linear-gradient(150deg, rgba(237, 229, 255, 0.72) 0%, rgba(220, 235, 255, 0.62) 100%);
 }
 
+/* Row 2: Journal Preview + Statistics Overview */
 .dash-card--journal {
-  grid-column: span 7;
-  background: linear-gradient(155deg, rgba(255, 252, 250, 0.95), rgba(245, 223, 227, 0.34));
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(249, 227, 240, 0.42) 100%);
+}
+
+.dash-card--journal::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 28px;
+  width: 56px;
+  height: 14px;
+  border-radius: 4px;
+  background: repeating-linear-gradient(
+    -45deg,
+    rgba(249, 227, 240, 0.92),
+    rgba(249, 227, 240, 0.92) 5px,
+    rgba(237, 229, 255, 0.92) 5px,
+    rgba(237, 229, 255, 0.92) 10px
+  );
+  border: 1px solid rgba(185, 154, 239, 0.3);
+  transform: rotate(2deg);
 }
 
 .dash-card--overview {
-  grid-column: span 5;
-  background: linear-gradient(155deg, rgba(255, 252, 250, 0.95), rgba(250, 244, 232, 0.85));
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(237, 229, 255, 0.56) 100%);
 }
 
+/* Row 3: Spacious Quick Access Bar across both columns */
 .dash-card--quick {
-  grid-column: span 12;
+  grid-column: 1 / -1;
+  padding: 22px 26px;
+  background: rgba(255, 255, 255, 0.9);
 }
 
 .dash-card-header {
@@ -88,8 +160,21 @@
 }
 
 .dash-card-title {
-  font-size: 1.08rem;
+  font-size: 1.12rem;
   font-weight: 700;
+}
+
+.dash-card-copy {
+  margin-top: 10px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.dash-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
 .dash-badge {
@@ -98,64 +183,69 @@
   padding: 4px 12px;
   border-radius: var(--radius-pill);
   font-size: 0.76rem;
-  font-weight: 600;
-  background-color: var(--bg-white);
-  border: 1px solid var(--border-soft);
+  font-weight: 700;
+  background-color: var(--white);
+  border: 1px solid var(--border-lavender);
   color: var(--text-secondary);
 }
 
 .dash-badge--done {
-  background-color: var(--pastel-mint);
-  color: #366957;
-  border-color: #c5e3d7;
+  background-color: var(--soft-mint);
+  color: var(--success-mint-ink);
+  border-color: #a9dfc9;
 }
 
 .today-mood-display {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 16px;
+  padding: 16px 18px;
   border-radius: 18px;
-  background-color: rgba(255, 252, 250, 0.86);
-  border: 1px solid var(--border-soft);
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--border-lavender);
 }
 
 .today-mood-emoji {
-  font-size: 2.6rem;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
 }
 
 .today-mood-name {
   font-family: var(--font-heading);
-  font-size: 1.15rem;
+  font-size: 1.18rem;
   font-weight: 700;
 }
 
 .today-mood-note {
   margin-top: 4px;
-  font-size: 0.88rem;
+  font-size: 0.89rem;
   color: var(--text-secondary);
+  line-height: 1.55;
 }
 
 /* Recent Journal Preview inside Dashboard */
 .dash-journal-list {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 11px;
 }
 
 .dash-journal-item {
   width: 100%;
   text-align: left;
-  background-color: rgba(255, 252, 250, 0.88);
-  border: 1px solid var(--border-soft);
-  border-radius: 14px;
-  padding: 13px 16px;
-  transition: transform var(--transition-gentle), box-shadow var(--transition-gentle);
+  background-color: rgba(255, 255, 255, 0.94);
+  border: 1.5px solid var(--border-lavender);
+  border-radius: 16px;
+  padding: 14px 16px;
+  transition: transform var(--transition-gentle), box-shadow var(--transition-gentle),
+    border-color var(--transition-gentle);
 }
 
 .dash-journal-item:hover {
   transform: translateY(-2px);
+  border-color: var(--primary-lavender);
   box-shadow: var(--shadow-soft);
 }
 
@@ -167,8 +257,9 @@
 }
 
 .dash-journal-item-title {
+  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.97rem;
   color: var(--text-main);
   min-width: 0;
   overflow: hidden;
@@ -177,14 +268,19 @@
 }
 
 .dash-journal-item-date {
-  font-size: 0.78rem;
-  color: var(--text-secondary);
+  font-family: var(--font-handwritten);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--primary-lavender-deep);
+  background-color: var(--soft-lavender);
+  padding: 1px 10px;
+  border-radius: var(--radius-pill);
   flex-shrink: 0;
 }
 
 .dash-journal-item-excerpt {
-  margin-top: 4px;
-  font-size: 0.85rem;
+  margin-top: 5px;
+  font-size: 0.86rem;
   color: var(--text-secondary);
   display: -webkit-box;
   -webkit-line-clamp: 1;
@@ -205,25 +301,29 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 10px 4px;
-  border-radius: 14px;
-  background-color: rgba(255, 252, 250, 0.84);
-  border: 1px solid var(--border-soft);
+  padding: 12px 4px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.92);
+  border: 1.5px solid var(--border-lavender);
 }
 
 .day-pill-emoji {
-  font-size: 1.35rem;
-  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  font-size: 1.15rem;
+  color: var(--text-muted);
 }
 
 .day-pill-label {
   font-size: 0.72rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-secondary);
 }
 
 .overview-summary-line {
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   color: var(--text-secondary);
 }
 
@@ -231,71 +331,82 @@
 .quick-access-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
 
 .quick-access-btn {
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 1px solid var(--border-soft);
-  background-color: var(--bg-white);
+  padding: 15px 18px;
+  border-radius: 18px;
+  border: 1.5px solid var(--border-lavender);
+  background-color: rgba(255, 255, 255, 0.92);
   text-align: left;
-  transition: transform var(--transition-gentle), box-shadow var(--transition-gentle);
+  transition: transform var(--transition-gentle), box-shadow var(--transition-gentle),
+    border-color var(--transition-gentle);
 }
 
 .quick-access-btn:hover {
   transform: translateY(-2px);
+  border-color: var(--primary-lavender);
   box-shadow: var(--shadow-soft);
 }
 
 .quick-access-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  border: 1.5px solid var(--white);
+  box-shadow: 0 4px 10px rgba(185, 154, 239, 0.16);
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   flex-shrink: 0;
 }
 
 .quick-access-icon--history {
-  background-color: var(--pastel-sage);
+  background-color: var(--soft-lavender);
 }
 
 .quick-access-icon--stats {
-  background-color: var(--pastel-mint);
+  background-color: var(--baby-blue);
 }
 
 .quick-access-icon--profile {
-  background-color: var(--pastel-lavender);
+  background-color: var(--soft-pink);
 }
 
 .quick-access-title {
+  font-family: var(--font-heading);
   font-weight: 600;
-  font-size: 0.95rem;
+  font-size: 0.97rem;
 }
 
 .quick-access-desc {
-  font-size: 0.81rem;
+  font-size: 0.82rem;
   color: var(--text-secondary);
   margin-top: 2px;
 }
 
-@media (max-width: 1024px) {
-  .dash-card--today,
-  .dash-card--checkin-cta,
-  .dash-card--journal,
-  .dash-card--overview {
-    grid-column: span 12;
+@media (max-width: 960px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .dash-card--quick {
+    grid-column: span 1;
   }
 }
 
 @media (max-width: 768px) {
   .dashboard-welcome {
+    padding: 24px 20px;
+  }
+
+  .dash-card {
     padding: 22px 20px;
   }
 
@@ -304,6 +415,6 @@
   }
 
   .seven-day-strip {
-    gap: 6px;
+    gap: 5px;
   }
 }

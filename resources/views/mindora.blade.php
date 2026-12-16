@@ -8,11 +8,11 @@
   <title>Mindora — Mental Wellness Journal</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/mindora-logo.jpg') }}" />
 
-  <!-- Typography: Plus Jakarta Sans & DM Sans for headings, Inter & DM Sans for body -->
+  <!-- Typography: Fredoka & Nunito for dreamy rounded UI, Gaegu for small scrapbook captions -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gaegu:wght@400;700&family=Nunito:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
   <!-- Feature-separated CSS stylesheets -->
@@ -41,6 +41,22 @@
 </head>
 
 <body data-page="login">
+  <!-- Subtle dreamy Y2K background clouds & sparkles (purely decorative) -->
+  <div class="dreamy-backdrop" aria-hidden="true">
+    <span class="dreamy-blob dreamy-blob--lavender"></span>
+    <span class="dreamy-blob dreamy-blob--blue"></span>
+    <span class="dreamy-blob dreamy-blob--pink"></span>
+    <svg class="dreamy-sparkle dreamy-sparkle--1" viewBox="0 0 32 32" fill="none">
+      <path d="M16 2 L19.2 12.8 L30 16 L19.2 19.2 L16 30 L12.8 19.2 L2 16 L12.8 12.8 Z" fill="currentColor"/>
+    </svg>
+    <svg class="dreamy-sparkle dreamy-sparkle--2" viewBox="0 0 32 32" fill="none">
+      <path d="M16 2 L19.2 12.8 L30 16 L19.2 19.2 L16 30 L12.8 19.2 L2 16 L12.8 12.8 Z" fill="currentColor"/>
+    </svg>
+    <svg class="dreamy-cloud dreamy-cloud--1" viewBox="0 0 120 64" fill="none">
+      <path d="M26 52h68c11 0 18-7 18-16s-7-15-16-15c-2-11-12-18-24-18-10 0-19 5-23 14-3-2-7-3-11-3-10 0-18 8-18 18 0 1 0 2 .2 3C11 36 8 40 8 44c0 5 6 8 18 8Z" fill="currentColor"/>
+    </svg>
+  </div>
+
   <!-- =========================================================
        AUTHENTICATION SCREENS (Login & Register)
        Visible only when the user is signed out.
@@ -48,13 +64,32 @@
   <div id="authContainer" class="auth-shell">
     <!-- Page 1: Login -->
     <section id="page-login" class="auth-page is-active" aria-labelledby="loginHeading">
-      <div class="auth-card">
+      <div class="auth-card scrapbook-card">
+        <div class="auth-sticker-row" aria-hidden="true">
+          <span class="scrapbook-tape scrapbook-tape--lavender"></span>
+          <span class="handwritten-tag">mindora diary ✦ bun edition</span>
+        </div>
         <div class="brand-header brand-header--auth">
           <img src="{{ asset('assets/images/mindora-logo.jpg') }}" alt="Mindora logo" class="brand-logo brand-logo--auth" />
           <div>
             <div class="brand-name">Mindora</div>
             <div class="brand-tagline">MENTAL WELLNESS JOURNAL</div>
           </div>
+          <span class="auth-bunny-charm" aria-hidden="true">
+            <svg viewBox="0 0 80 80" fill="none">
+              <ellipse cx="30" cy="22" rx="7" ry="16" transform="rotate(-10 30 22)" fill="#FFFFFF" stroke="#29204F" stroke-width="2.5"/>
+              <ellipse cx="30" cy="22" rx="3.4" ry="10" transform="rotate(-10 30 22)" fill="#F9E3F0"/>
+              <ellipse cx="50" cy="22" rx="7" ry="16" transform="rotate(10 50 22)" fill="#FFFFFF" stroke="#29204F" stroke-width="2.5"/>
+              <ellipse cx="50" cy="22" rx="3.4" ry="10" transform="rotate(10 50 22)" fill="#F9E3F0"/>
+              <ellipse cx="40" cy="48" rx="22" ry="19" fill="#FFFFFF" stroke="#29204F" stroke-width="2.5"/>
+              <circle cx="32" cy="46" r="2.6" fill="#29204F"/>
+              <circle cx="48" cy="46" r="2.6" fill="#29204F"/>
+              <ellipse cx="27" cy="51" rx="3.5" ry="2.2" fill="#F9B8D8"/>
+              <ellipse cx="53" cy="51" rx="3.5" ry="2.2" fill="#F9B8D8"/>
+              <path d="M36.5 51.5 Q40 55 43.5 51.5" stroke="#29204F" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M62 20 l1.5 4.2 4.2 1.5-4.2 1.5-1.5 4.2-1.5-4.2-4.2-1.5 4.2-1.5z" fill="#B99AEF"/>
+            </svg>
+          </span>
         </div>
 
         <h1 id="loginHeading" class="auth-title">Welcome</h1>
@@ -132,13 +167,32 @@
 
     <!-- Page 2: Register -->
     <section id="page-register" class="auth-page" aria-labelledby="registerHeading">
-      <div class="auth-card">
+      <div class="auth-card scrapbook-card">
+        <div class="auth-sticker-row" aria-hidden="true">
+          <span class="scrapbook-tape scrapbook-tape--pink"></span>
+          <span class="handwritten-tag">new chapter ♡ welcome</span>
+        </div>
         <div class="brand-header brand-header--auth">
           <img src="{{ asset('assets/images/mindora-logo.jpg') }}" alt="Mindora logo" class="brand-logo brand-logo--auth" />
           <div>
             <div class="brand-name">Mindora</div>
             <div class="brand-tagline">MENTAL WELLNESS JOURNAL</div>
           </div>
+          <span class="auth-bunny-charm" aria-hidden="true">
+            <svg viewBox="0 0 80 80" fill="none">
+              <ellipse cx="30" cy="22" rx="7" ry="16" transform="rotate(-10 30 22)" fill="#FFFFFF" stroke="#29204F" stroke-width="2.5"/>
+              <ellipse cx="30" cy="22" rx="3.4" ry="10" transform="rotate(-10 30 22)" fill="#F9E3F0"/>
+              <ellipse cx="50" cy="22" rx="7" ry="16" transform="rotate(10 50 22)" fill="#FFFFFF" stroke="#29204F" stroke-width="2.5"/>
+              <ellipse cx="50" cy="22" rx="3.4" ry="10" transform="rotate(10 50 22)" fill="#F9E3F0"/>
+              <ellipse cx="40" cy="48" rx="22" ry="19" fill="#FFFFFF" stroke="#29204F" stroke-width="2.5"/>
+              <path d="M29 46.5 Q32 43 35 46.5" stroke="#29204F" stroke-width="2.4" stroke-linecap="round"/>
+              <path d="M45 46.5 Q48 43 51 46.5" stroke="#29204F" stroke-width="2.4" stroke-linecap="round"/>
+              <ellipse cx="27" cy="51" rx="3.5" ry="2.2" fill="#F9B8D8"/>
+              <ellipse cx="53" cy="51" rx="3.5" ry="2.2" fill="#F9B8D8"/>
+              <path d="M36.5 51.5 Q40 55 43.5 51.5" stroke="#29204F" stroke-width="2.3" stroke-linecap="round"/>
+              <path d="M62 24c0-2 2.5-3.2 4-1.2 1.5-2 4-.8 4 1.2 0 2.4-4 5.2-4 5.2s-4-2.8-4-5.2Z" fill="#F9A8D4"/>
+            </svg>
+          </span>
         </div>
 
         <p class="auth-eyebrow">BEGIN YOUR JOURNEY</p>
@@ -261,12 +315,15 @@
     <!-- Desktop Sidebar -->
     <aside class="sidebar" aria-label="Main navigation">
       <div class="sidebar-top">
-        <div class="brand-header">
-          <img src="{{ asset('assets/images/mindora-logo.jpg') }}" alt="Mindora logo" class="brand-logo brand-logo--sidebar" />
-          <div>
-            <div class="brand-name brand-name--sm">Mindora</div>
-            <div class="brand-tagline">WELLNESS JOURNAL</div>
+        <div class="sidebar-brand-card">
+          <div class="brand-header">
+            <img src="{{ asset('assets/images/mindora-logo.jpg') }}" alt="Mindora logo" class="brand-logo brand-logo--sidebar" />
+            <div>
+              <div class="brand-name brand-name--sm">Mindora</div>
+              <div class="brand-tagline">WELLNESS JOURNAL</div>
+            </div>
           </div>
+          <span class="sidebar-scrapbook-note" aria-hidden="true">☁︎ soft digital diary</span>
         </div>
 
         <nav class="sidebar-nav">

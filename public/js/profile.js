@@ -11,12 +11,12 @@ let cachedProfileCounts = { mood_checkins: 0, journals: 0 };
 
 const PRESET_AVATARS = [
   { id: "initials", type: "initials", label: "Use Initials", value: "", bg: "" },
-  { id: "rain", type: "preset", label: "Rain Cloud", value: "🌧️", bg: "#DCEAF7" },
-  { id: "blossom", type: "preset", label: "Cherry Blossom", value: "🌸", bg: "#F5DFE3" },
-  { id: "leaf", type: "preset", label: "Sage Leaf", value: "🌿", bg: "#DDE9DC" },
-  { id: "moon", type: "preset", label: "Crescent Moon", value: "🌙", bg: "#E8DFF5" },
-  { id: "butterfly", type: "preset", label: "Butterfly", value: "🦋", bg: "#DDF1EA" },
-  { id: "tea", type: "preset", label: "Warm Tea", value: "🍵", bg: "#FAF4E8" }
+  { id: "rain", type: "preset", label: "Rain Cloud", value: "🌧️", bg: "#DCEBFF" },
+  { id: "blossom", type: "preset", label: "Cherry Blossom", value: "🌸", bg: "#F9E3F0" },
+  { id: "leaf", type: "preset", label: "Sage Leaf", value: "🌿", bg: "#E3F6EE" },
+  { id: "moon", type: "preset", label: "Crescent Moon", value: "🌙", bg: "#EDE5FF" },
+  { id: "butterfly", type: "preset", label: "Butterfly", value: "🦋", bg: "#DCEBFF" },
+  { id: "tea", type: "preset", label: "Warm Tea", value: "🍵", bg: "#FFF1CE" }
 ];
 
 /**
@@ -55,7 +55,7 @@ async function renderProfilePage(useCachedState = false) {
       if (error.status === 401) return;
       container.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-emoji" aria-hidden="true">🌷</div>
+          <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
           <h2 class="empty-state-title">Could not load profile</h2>
           <p class="empty-state-text">${escapeHtml(error.message)}</p>
           <button type="button" class="btn btn-primary" id="retryProfileBtn">Try Again</button>
@@ -96,37 +96,53 @@ function renderProfilePageView(container, currentUser, counts) {
       </div>
     </div>
 
+    <div class="profile-banner">
+      <div class="profile-identity">
+        <div id="profileMainAvatar" class="avatar-circle avatar-circle--lg"></div>
+        <div>
+          <span class="handwritten-tag" aria-hidden="true">personal sanctuary ♡</span>
+          <h2 class="profile-name" style="margin-top: 6px;">${escapeHtml(currentUser.name)}</h2>
+          <p class="profile-email">${escapeHtml(currentUser.email)}</p>
+        </div>
+      </div>
+
+      <div class="profile-banner-aside">
+        <div class="profile-bunny-badge" aria-hidden="true">
+          ${getCalmBunnyStickerSvg("bunny-mascot--sm")}
+        </div>
+      </div>
+    </div>
+
     <div class="profile-layout">
       <article class="card profile-hero-card">
-        <div class="profile-identity">
-          <div id="profileMainAvatar" class="avatar-circle avatar-circle--lg"></div>
-          <div>
-            <h2 class="profile-name">${escapeHtml(currentUser.name)}</h2>
-            <p class="profile-email">${escapeHtml(currentUser.email)}</p>
-          </div>
-        </div>
+        ${
+          isProfileEditing
+            ? `<div class="dash-card-header">
+                 <h3 class="dash-card-title">Edit Profile Details</h3>
+                 <span class="dash-badge">Editing</span>
+               </div>`
+            : `<div class="profile-details-grid">
+                 <div class="profile-detail-box">
+                   <div class="profile-detail-label">Full Name</div>
+                   <div class="profile-detail-value">${escapeHtml(currentUser.name)}</div>
+                 </div>
 
-        <div class="profile-details-grid">
-          <div class="profile-detail-box">
-            <div class="profile-detail-label">Full Name</div>
-            <div class="profile-detail-value">${escapeHtml(currentUser.name)}</div>
-          </div>
+                 <div class="profile-detail-box">
+                   <div class="profile-detail-label">Email Address</div>
+                   <div class="profile-detail-value">${escapeHtml(currentUser.email)}</div>
+                 </div>
 
-          <div class="profile-detail-box">
-            <div class="profile-detail-label">Email Address</div>
-            <div class="profile-detail-value">${escapeHtml(currentUser.email)}</div>
-          </div>
+                 <div class="profile-detail-box profile-detail-box--wide">
+                   <div class="profile-detail-label">Profile Bio</div>
+                   ${bioHtml}
+                 </div>
 
-          <div class="profile-detail-box profile-detail-box--wide">
-            <div class="profile-detail-label">Profile Bio</div>
-            ${bioHtml}
-          </div>
-
-          <div class="profile-detail-box profile-detail-box--wide">
-            <div class="profile-detail-label">Member Since</div>
-            <div class="profile-detail-value">${escapeHtml(memberSinceText)}</div>
-          </div>
-        </div>
+                 <div class="profile-detail-box profile-detail-box--wide">
+                   <div class="profile-detail-label">Member Since</div>
+                   <div class="profile-detail-value">${escapeHtml(memberSinceText)}</div>
+                 </div>
+               </div>`
+        }
 
         ${isProfileEditing
       ? `
@@ -235,8 +251,11 @@ function renderProfilePageView(container, currentUser, counts) {
       </article>
 
       <article class="card profile-sanctuary-card">
-        <h2 class="dash-card-title">Your Wellness Footprint</h2>
-        <p class="page-subtitle" style="margin-top: 6px;">
+        <div class="profile-footprint-header">
+          <h2 class="dash-card-title">Your Wellness Footprint</h2>
+          ${getCalmBunnyStickerSvg("bunny-mascot--sm")}
+        </div>
+        <p class="page-subtitle" style="margin-top: 0;">
           A quiet count of the moments you have taken to check in and reflect.
         </p>
 
@@ -249,6 +268,10 @@ function renderProfilePageView(container, currentUser, counts) {
             <div class="profile-stat-number">${counts.journals || 0}</div>
             <div class="profile-stat-label">Journal Entries</div>
           </div>
+        </div>
+
+        <div class="profile-sanctuary-note">
+          Your personal details, bio, and profile photo stay safely tied to your private Mindora account.
         </div>
       </article>
     </div>

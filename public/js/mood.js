@@ -90,7 +90,8 @@ function renderMoodPageView(container, moodList, todayCheckin) {
 
       <article class="card mood-result-card">
         <span class="mood-result-badge">✓ Today's Check-in Complete</span>
-        <div class="mood-result-emoji" aria-hidden="true">${moodInfo.emoji}</div>
+        <div class="mood-result-emoji" aria-hidden="true">${getMoodBunnySvg(moodInfo.key, "bunny-mascot--xl")}</div>
+        <p class="mood-result-caption" aria-hidden="true">daily bun check ♡</p>
         <h2 class="mood-result-title">Today you checked in as ${escapeHtml(moodInfo.label)}</h2>
 
         <div class="mood-motivation-box">
@@ -131,7 +132,7 @@ function renderMoodPageView(container, moodList, todayCheckin) {
     </div>
 
     <div class="mood-checkin-container">
-      <div class="mood-options-grid" role="radiogroup" aria-label="Select your mood">
+      <div class="mood-options-grid ${selectedMoodObj ? "mood-options-grid--has-selection" : ""}" role="radiogroup" aria-label="Select your mood">
         ${moodList
           .map((mood) => {
             const isSelected = pendingSelectedMoodKey === mood.key;
@@ -143,8 +144,8 @@ function renderMoodPageView(container, moodList, todayCheckin) {
                 role="radio"
                 aria-checked="${isSelected}"
               >
-                <span class="mood-card-check" aria-hidden="true">✓</span>
-                <span class="mood-card-emoji" aria-hidden="true">${mood.emoji}</span>
+                <span class="mood-card-check" aria-hidden="true">✓ Selected</span>
+                <span class="mood-card-emoji" aria-hidden="true">${getMoodBunnySvg(mood.key, "bunny-mascot--lg")}</span>
                 <span class="mood-card-name">${escapeHtml(mood.label)}</span>
                 <span class="mood-card-desc">${escapeHtml(mood.description)}</span>
               </button>
@@ -154,17 +155,26 @@ function renderMoodPageView(container, moodList, todayCheckin) {
       </div>
 
       <div class="card mood-confirm-bar">
-        <p class="mood-selection-hint">
-          ${
-            selectedMoodObj
-              ? `Selected mood: <strong>${selectedMoodObj.emoji} ${escapeHtml(selectedMoodObj.label)}</strong>. Ready to save your check-in?`
-              : "Tap one of the mood cards above to begin."
-          }
-        </p>
+        <div class="mood-selection-preview">
+          <span class="mood-selection-sticker" aria-hidden="true">
+            ${
+              selectedMoodObj
+                ? getMoodBunnySvg(selectedMoodObj.key, "bunny-mascot--sm")
+                : getCalmBunnyStickerSvg("bunny-mascot--sm")
+            }
+          </span>
+          <p class="mood-selection-hint">
+            ${
+              selectedMoodObj
+                ? `<span class="mood-selection-caption">ready to save ♡</span>Selected mood: <strong>${escapeHtml(selectedMoodObj.label)}</strong>`
+                : `<span class="mood-selection-caption">choose one bun above</span>Tap a mood card that matches how you feel right now.`
+            }
+          </p>
+        </div>
         <button
           type="button"
           id="confirmMoodBtn"
-          class="btn btn-primary"
+          class="btn btn-primary btn-mood-save"
           ${selectedMoodObj ? "" : "disabled"}
         >
           Confirm Check-in

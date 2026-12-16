@@ -85,7 +85,7 @@ async function renderStatisticsPage() {
         totalCheckins === 0
           ? `
             <div class="empty-state">
-              <div class="empty-state-emoji" aria-hidden="true">📊</div>
+              <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
               <h2 class="empty-state-title">No check-ins in the last ${selectedStatsPeriodDays} days</h2>
               <p class="empty-state-text">
                 Complete daily Mood Check-ins to see your mood distribution, frequency, and emotional trends over time.
@@ -106,7 +106,7 @@ async function renderStatisticsPage() {
               <article class="card stat-kpi-card stat-kpi-card--blue">
                 <span class="stat-kpi-label">Most Frequent Mood</span>
                 <div class="stat-kpi-value">
-                  <span>${topMoodInfo ? topMoodInfo.emoji : "—"}</span>
+                  <span>${topMoodInfo ? getMoodBunnySvg(topMoodInfo.key, "bunny-mascot--sm") : "—"}</span>
                   <span>${topMoodInfo ? escapeHtml(topMoodInfo.label) : "None"}</span>
                 </div>
                 <span class="stat-kpi-subtext">
@@ -123,7 +123,7 @@ async function renderStatisticsPage() {
 
             <div class="charts-grid">
               <article class="card chart-card">
-                <div>
+                <div class="chart-card-header">
                   <h2 class="chart-card-title">Mood Distribution</h2>
                   <p class="chart-card-subtitle">Share of each mood across your check-ins</p>
                 </div>
@@ -133,7 +133,7 @@ async function renderStatisticsPage() {
               </article>
 
               <article class="card chart-card">
-                <div>
+                <div class="chart-card-header">
                   <h2 class="chart-card-title">Mood Frequency</h2>
                   <p class="chart-card-subtitle">How many times each mood was recorded</p>
                 </div>
@@ -143,7 +143,7 @@ async function renderStatisticsPage() {
               </article>
 
               <article class="card chart-card chart-card--wide">
-                <div>
+                <div class="chart-card-header">
                   <h2 class="chart-card-title">Mood Trends Over Time</h2>
                   <p class="chart-card-subtitle">Your emotional rhythm from Sad (1) to Happy (5)</p>
                 </div>
@@ -190,14 +190,29 @@ function renderStatisticsCharts(stats) {
   }
 
   const moodOrder = ["happy", "good", "neutral", "tired", "sad"];
-  const labels = moodOrder.map((key) => `${MOOD_CATEGORIES[key].emoji} ${MOOD_CATEGORIES[key].label}`);
+  const labels = moodOrder.map((key) => MOOD_CATEGORIES[key].label);
   const values = moodOrder.map((key) => stats.counts[key] || 0);
+  const totalValue = values.reduce((sum, count) => sum + count, 0);
   const bgColors = moodOrder.map((key) => MOOD_CATEGORIES[key].chartColor);
   const borderColors = moodOrder.map((key) => MOOD_CATEGORIES[key].chartBorder);
 
   const sharedFont = {
-    family: "Inter, DM Sans, system-ui, sans-serif",
-    color: "#484451"
+    family: "Nunito, system-ui, sans-serif",
+    color: "#29204F"
+  };
+
+  const sharedTooltip = {
+    backgroundColor: "#FFFFFF",
+    titleColor: "#29204F",
+    bodyColor: "#574B84",
+    borderColor: "#B99AEF",
+    borderWidth: 1.5,
+    padding: 12,
+    cornerRadius: 12,
+    displayColors: true,
+    boxPadding: 5,
+    titleFont: { family: sharedFont.family, size: 13, weight: "700" },
+    bodyFont: { family: sharedFont.family, size: 12.5, weight: "600" }
   };
 
   // 1. Doughnut Chart (Mood Distribution)
@@ -220,15 +235,29 @@ function renderStatisticsCharts(stats) {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        cutout: "62%",
+        cutout: "66%",
         plugins: {
           legend: {
             position: "bottom",
             labels: {
               color: sharedFont.color,
-              padding: 16,
+              padding: 18,
               usePointStyle: true,
-              font: { family: sharedFont.family, size: 12 }
+              pointStyle: "circle",
+              boxWidth: 10,
+              boxHeight: 10,
+              font: { family: sharedFont.family, size: 12.5, weight: "600" }
+            }
+          },
+          tooltip: {
+            ...sharedTooltip,
+            callbacks: {
+              label: (context) => {
+                const count = context.raw || 0;
+                const pct = totalValue > 0 ? Math.round((count / totalValue) * 100) : 0;
+                const moodInfo = MOOD_CATEGORIES[moodOrder[context.dataIndex]];
+                return ` ${moodInfo.emoji} ${moodInfo.label}: ${count} (${pct}%)`;
+              }
             }
           }
         }
@@ -250,8 +279,9 @@ function renderStatisticsCharts(stats) {
             backgroundColor: bgColors,
             borderColor: borderColors,
             borderWidth: 2,
-            borderRadius: 10,
-            maxBarThickness: 54
+            borderRadius: 12,
+            borderSkipped: false,
+            maxBarThickness: 48
           }
         ]
       },
@@ -259,22 +289,37 @@ function renderStatisticsCharts(stats) {
         responsive: true,
         maintainAspectRatio: false,
         plugins: {
-          legend: { display: false }
+          legend: { display: false },
+          tooltip: {
+            ...sharedTooltip,
+            callbacks: {
+              label: (context) => {
+                const count = context.raw || 0;
+                const moodInfo = MOOD_CATEGORIES[moodOrder[context.dataIndex]];
+                return ` ${moodInfo.emoji} ${count} ${count === 1 ? "check-in" : "check-ins"}`;
+              }
+            }
+          }
         },
         scales: {
           y: {
             beginAtZero: true,
+            border: { display: false },
             ticks: {
               stepSize: 1,
-              color: "#88838F",
-              font: { family: sharedFont.family }
+              precision: 0,
+              color: "#6D6295",
+              padding: 8,
+              font: { family: sharedFont.family, size: 12, weight: "600" }
             },
-            grid: { color: "#ECE7EE" }
+            grid: { color: "rgba(185, 154, 239, 0.2)", tickLength: 0 }
           },
           x: {
+            border: { display: false },
             ticks: {
               color: sharedFont.color,
-              font: { family: sharedFont.family, size: 12 }
+              padding: 6,
+              font: { family: sharedFont.family, size: 12.5, weight: "700" }
             },
             grid: { display: false }
           }
@@ -298,16 +343,17 @@ function renderStatisticsCharts(stats) {
           {
             label: "Daily Mood",
             data: trendValues,
-            borderColor: "#7C67A8",
-            backgroundColor: "rgba(232, 223, 245, 0.45)",
+            borderColor: "#9D7AE3",
+            borderWidth: 2.5,
+            backgroundColor: "rgba(237, 229, 255, 0.42)",
             pointBackgroundColor: trendEntries.map(
               (entry) => (MOOD_CATEGORIES[entry.mood] || MOOD_CATEGORIES.neutral).chartBorder
             ),
-            pointBorderColor: "#FFFCFA",
-            pointBorderWidth: 2,
+            pointBorderColor: "#FFFFFF",
+            pointBorderWidth: 2.5,
             pointRadius: 5,
             pointHoverRadius: 7,
-            tension: 0.35,
+            tension: 0.34,
             fill: true
           }
         ]
@@ -318,6 +364,7 @@ function renderStatisticsCharts(stats) {
         plugins: {
           legend: { display: false },
           tooltip: {
+            ...sharedTooltip,
             callbacks: {
               label: (context) => {
                 const entry = trendEntries[context.dataIndex];
@@ -331,26 +378,33 @@ function renderStatisticsCharts(stats) {
           y: {
             min: 1,
             max: 5,
+            border: { display: false },
             ticks: {
               stepSize: 1,
-              color: "#88838F",
+              color: "#6D6295",
+              padding: 10,
+              font: { family: sharedFont.family, size: 12, weight: "600" },
               callback: (value) => {
                 const map = {
-                  1: "😢 Sad",
-                  2: "😔 Tired",
-                  3: "😐 Neutral",
-                  4: "🙂 Good",
-                  5: "😄 Happy"
+                  1: "Sad",
+                  2: "Tired",
+                  3: "Neutral",
+                  4: "Good",
+                  5: "Happy"
                 };
                 return map[value] || value;
               }
             },
-            grid: { color: "#ECE7EE" }
+            grid: { color: "rgba(185, 154, 239, 0.2)", tickLength: 0 }
           },
           x: {
+            border: { display: false },
             ticks: {
               maxTicksLimit: 8,
-              color: "#88838F"
+              maxRotation: 0,
+              color: "#6D6295",
+              padding: 8,
+              font: { family: sharedFont.family, size: 12, weight: "600" }
             },
             grid: { display: false }
           }

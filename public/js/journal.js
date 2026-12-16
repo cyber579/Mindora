@@ -131,7 +131,7 @@ async function loadAndRenderJournalCards() {
     if (entries.length === 0 && !hasActiveFilter) {
       resultsArea.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-emoji" aria-hidden="true">📖</div>
+          <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
           <h2 class="empty-state-title">Your journal is waiting for its first page</h2>
           <p class="empty-state-text">
             Jot down a thought, a memory, or anything on your mind. You can write multiple entries a day anytime.
@@ -147,7 +147,7 @@ async function loadAndRenderJournalCards() {
     if (entries.length === 0 && hasActiveFilter) {
       resultsArea.innerHTML = `
         <div class="empty-state">
-          <div class="empty-state-emoji" aria-hidden="true">🔍</div>
+          <div class="empty-state-emoji" aria-hidden="true">${getCalmBunnyStickerSvg("bunny-mascot--lg")}</div>
           <h2 class="empty-state-title">No matching journal entries</h2>
           <p class="empty-state-text">
             Try clearing your search text or date filter to see all saved entries.
@@ -265,8 +265,8 @@ async function renderJournalEditorPage(journalId = null) {
 
       <form id="journalEditorForm" class="editor-paper-card" novalidate>
         <div class="editor-meta-bar">
-          <span>📅 ${escapeHtml(formatLongDate(displayDate))}</span>
-          <span id="editorWordCount">0 words</span>
+          <span>🗓️ ${escapeHtml(formatLongDate(displayDate))}</span>
+          <span id="editorWordCount" class="editor-word-pill">0 words</span>
         </div>
 
         <div class="form-group">
