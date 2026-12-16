@@ -110,10 +110,13 @@ RUN mkdir -p \
     && composer check-platform-reqs --no-dev --no-interaction \
     && rm -f /usr/bin/composer \
     && php artisan package:discover --ansi \
-    && rm -rf public/storage \
+    && rm -rf public/storage docker \
     && ln -sfn ../storage/app/public /var/www/html/public/storage \
     && chown -R www-data:www-data /var/www/html/storage /var/www/html/bootstrap/cache \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
+
+# Sembunyikan argumen fungsi dari stack trace exception pada PHP-FPM dan CLI
+RUN echo 'zend.exception_ignore_args=On' > /usr/local/etc/php/conf.d/zz-security.ini
 
 # Jalankan PHP-FPM sebagai user non-root (www-data) demi keamanan container
 USER www-data
@@ -121,3 +124,12 @@ USER www-data
 EXPOSE 9000
 
 CMD ["php-fpm"]
+
+# ------------------------------------------------------------------------------
+# STAGE 4: Image Nginx Production (memakai public/ yang sama persis dengan app)
+# Dipakai oleh compose.production.yaml agar tidak bergantung pada bind mount host.
+# ------------------------------------------------------------------------------
+FROM nginx:1.27-alpine AS web
+
+COPY --from=runtime /var/www/html/public /var/www/html/public
+COPY docker/nginx/default.conf /etc/nginx/conf.d/default.conf

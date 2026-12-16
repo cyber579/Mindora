@@ -12,6 +12,10 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        // Percayai proxy internal jaringan Docker bridge (mencakup mindora_prod_net 172.21.0.0/16)
+        // agar header X-Forwarded-Proto & X-Forwarded-For dari Cloudflare Tunnel -> Nginx dikenali.
+        $middleware->trustProxies(at: ['172.16.0.0/12']);
+
         $middleware->redirectGuestsTo(function (Request $request) {
             return ($request->is('api/*') || $request->expectsJson()) ? null : '/';
         });

@@ -33,9 +33,15 @@ phpunit.xml
 bootstrap/cache/*.php
 
 # Konfigurasi Docker sendiri tidak perlu disalin masuk ke dalam aplikasi Laravel
+# (kecuali docker/nginx/default.conf yang dibutuhkan oleh stage "web" Nginx)
 Dockerfile
 compose.yaml
-docker
+compose.production.yaml
+.env.production.example
+docker/*
+!docker/nginx
+docker/nginx/*
+!docker/nginx/default.conf
 .dockerignore
 
 # Abaikan symlink Windows public/storage agar tidak error di container Linux
