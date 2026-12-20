@@ -115,3 +115,111 @@ To reset the prototype back to its original seeded state, clear your browser's L
 - `saveJournal(existingId)` & `confirmDeleteJournal(entryId, onDeleted)` (`js/journal.js`) — Implements independent journal creation, editing, and modal-confirmed deletion.
 - `renderHistoryCalendar(userCheckins)` (`js/history.js`) — Generates a monthly calendar grid where clicking any day filters the mood timeline.
 - `calculateMoodStatistics(userId, periodDays)` & `renderStatisticsCharts(stats)` (`js/statistics.js`) — Dynamically summarizes `moodCheckins` by 7/30/90 days and renders Doughnut, Bar, and Line charts with Chart.js.
+
+---
+
+## Docker Compose Operations (Laravel + MySQL + Nginx + Cloudflare Tunnel)
+
+Mindora runs as a full-stack Laravel 13 + PHP 8.5 FPM + MySQL 8.4 + Nginx application with separate Docker Compose files for development and production.
+
+### Why Development and Production Use Separate Compose Project Names
+
+Both environments define a `mysql` service (`DB_HOST=mysql` inside their own private Docker bridge networks). Previously, both Compose files defaulted to the folder name `mindora`, which caused service and network collisions (including conflicts on the `mysql` container).
+
+To completely isolate the two stacks:
+- **Development (`compose.yaml`)** uses Compose project name **`mindora-dev`** and network `mindora-dev_mindora_net`.
+- **Production (`compose.production.yaml`)** uses Compose project name **`mindora-prod`** and network `mindora-prod_mindora_prod_net`.
+
+Because each stack has its own project name and network, starting, stopping, or recreating development services never stops, replaces, or conflicts with production services (and vice versa).
+
+### Protected Persistent Volumes (Do Not Delete)
+
+Both Compose configurations reference their existing external Docker volumes by exact name so upgrading or switching project names never creates a blank database volume or deletes stored data:
+
+| Environment | Volume Role | Exact Docker Volume Name |
+|---|---|---|
+| **Production** | MySQL 8.4 database (`users`, `moods`, `motivational_messages`, `mood_checkins`, `journals`, `sessions`, etc.) | **`mindora_mindora_prod_mysql_data`** *(NEVER delete)* |
+| **Production** | Uploaded profile photos (`storage/app/public`) | **`mindora_mindora_prod_storage_public`** *(NEVER delete)* |
+| **Development** | Local Docker MySQL 8.4 database | **`mindora_mindora_mysql_data`** |
+| **Development** | Local Docker uploaded profile photos | **`mindora_mindora_storage_public`** |
+
+> **CRITICAL WARNING:** **Never run `docker compose down -v` or `docker volume prune` as routine cleanup.** The `-v` flag removes attached persistent volumes and can cause permanent data loss. Always use `stop` or `down` (without `-v`).
+
+*(Note: Because these volumes are declared `external: true`, if you ever deploy to a brand-new server that does not have the volumes yet, create them once beforehand with `docker volume create <volume_name>`.)*
+
+### 1. Start Development Services (`mindora-dev`)
+
+Copy `.env.docker.example` to `.env.docker` (fill in placeholder values locally; never commit `.env.docker`), then start the development stack (`http://127.0.0.1:8080`):
+
+```bash
+docker compose --env-file .env.docker -p mindora-dev -f compose.yaml up -d --build
+```
+
+### 2. Start phpMyAdmin (Development Only)
+
+phpMyAdmin runs under the optional `tools` profile at `http://127.0.0.1:8081`:
+
+```bash
+docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools up -d phpmyadmin
+```
+
+Stop phpMyAdmin when finished:
+
+```bash
+docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools stop phpmyadmin
+```
+
+### 3. Start Production Services (`mindora-prod`)
+
+Copy `.env.production.example` to `.env.production` (fill in `APP_KEY`, database passwords, and `CLOUDFLARE_TUNNEL_TOKEN`; never commit `.env.production`).
+
+Start core production services (`mysql`, `app`, `nginx`):
+
+```bash
+docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml up -d --build
+```
+
+Start production including Cloudflare Tunnel (`tunnel` profile):
+
+```bash
+docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel up -d
+```
+
+### 4. Check Container Health
+
+- **Development:**
+  ```bash
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml ps
+  ```
+- **Production:**
+  ```bash
+  docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel ps
+  ```
+
+### 5. Inspect Logs
+
+- **Development:**
+  ```bash
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml logs -f app nginx mysql
+  ```
+- **Production:**
+  ```bash
+  docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel logs -f app nginx mysql cloudflared
+  ```
+
+### 6. Stop Development Without Affecting Production
+
+```bash
+docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools stop
+```
+
+*(Or `docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools down` — **without `-v`**.)*
+
+### 7. Stop Production Without Affecting Development
+
+```bash
+docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel stop
+```
+
+*(Or `docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel down` — **without `-v`**.)*
+

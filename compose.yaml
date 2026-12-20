@@ -1,8 +1,10 @@
 # ==============================================================================
-# compose.yaml — Orkestrasi 5 service Docker untuk Mindora Laravel
+# compose.yaml — Orkestrasi 5 service Docker DEVELOPMENT untuk Mindora Laravel
 # Catatan penting: Selalu jalankan dengan "--env-file .env.docker" agar Docker
 # memakai .env.docker (bukan .env lokal milik host).
 # ==============================================================================
+
+name: mindora-dev
 
 services:
   # ----------------------------------------------------------------------------
@@ -128,14 +130,19 @@ services:
       - mindora_net
 
 # ==============================================================================
-# VOLUMES — Penyimpanan persisten independen dari lifecycle container
+# VOLUMES — Mempertahankan volume existing development secara eksplisit agar
+# project name "mindora-dev" tidak membuat volume kosong baru yang terpisah.
 # ==============================================================================
 volumes:
   mindora_mysql_data:
+    external: true
+    name: mindora_mindora_mysql_data
   mindora_storage_public:
+    external: true
+    name: mindora_mindora_storage_public
 
 # ==============================================================================
-# NETWORKS — Jaringan bridge khusus agar antar-service saling mengenal via nama
+# NETWORKS — Jaringan bridge khusus development (mindora-dev_mindora_net)
 # ==============================================================================
 networks:
   mindora_net:

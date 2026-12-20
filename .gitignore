@@ -16,6 +16,11 @@
 .env.docker
 /auth.json
 
+# Database Backups
+*.sql
+*.sql.gz
+mindora-prod-mysql-backup-*.tar.gz
+
 # Logs & Caches
 *.log
 .phpunit.result.cache

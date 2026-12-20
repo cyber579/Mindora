@@ -1,11 +1,13 @@
 # ==============================================================================
 # compose.production.yaml — Konfigurasi Production Docker Compose untuk VPS
 # Catatan penting:
-# 1. File ini terpisah dari compose.yaml lokal agar development lokal tetap aman.
+# 1. File ini terpisah dari compose.yaml lokal dan memakai project "mindora-prod".
 # 2. Selalu jalankan dengan "--env-file .env.production".
 # 3. Tidak ada port Nginx atau MySQL yang dibuka ke publik; traffic masuk hanya
 #    melalui Cloudflare Tunnel (cloudflared) ke http://nginx:80 secara internal.
 # ==============================================================================
+
+name: mindora-prod
 
 services:
   # ----------------------------------------------------------------------------
@@ -126,14 +128,20 @@ services:
       - mindora_prod_net
 
 # ==============================================================================
-# VOLUMES — Volume persisten khusus production di VPS
+# VOLUMES — Mereferensikan langsung volume existing production agar project
+# "mindora-prod" selalu memakai mindora_mindora_prod_mysql_data (tidak membuat
+# volume kosong baru dan terlindungi dari "docker compose down -v").
 # ==============================================================================
 volumes:
   mindora_prod_mysql_data:
+    external: true
+    name: mindora_mindora_prod_mysql_data
   mindora_prod_storage_public:
+    external: true
+    name: mindora_mindora_prod_storage_public
 
 # ==============================================================================
-# NETWORKS — Jaringan internal tertutup untuk komunikasi antar-container
+# NETWORKS — Jaringan internal tertutup khusus production (mindora-prod)
 # ==============================================================================
 networks:
   mindora_prod_net:
