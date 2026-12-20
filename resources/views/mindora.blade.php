@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
   <title>Mindora — Mental Wellness Journal</title>
-  <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/mindora-logo.jpg') }}" />
+  <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/mindora-logo.jpg') }}?v={{ @filemtime(public_path('assets/images/mindora-logo.jpg')) ?: '1' }}" />
 
   <!-- Typography: Fredoka & Nunito for dreamy rounded UI, Gaegu for small scrapbook captions -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,28 +16,28 @@
     rel="stylesheet" />
 
   <!-- Feature-separated CSS stylesheets -->
-  <link rel="stylesheet" href="{{ asset('css/style.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/mood.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/journal.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/history.css') }}" />
-  <link rel="stylesheet" href="{{ asset('css/statistics.css') }}" />
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ @filemtime(public_path('css/style.css')) ?: '1' }}" />
+  <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ @filemtime(public_path('css/dashboard.css')) ?: '1' }}" />
+  <link rel="stylesheet" href="{{ asset('css/mood.css') }}?v={{ @filemtime(public_path('css/mood.css')) ?: '1' }}" />
+  <link rel="stylesheet" href="{{ asset('css/journal.css') }}?v={{ @filemtime(public_path('css/journal.css')) ?: '1' }}" />
+  <link rel="stylesheet" href="{{ asset('css/history.css') }}?v={{ @filemtime(public_path('css/history.css')) ?: '1' }}" />
+  <link rel="stylesheet" href="{{ asset('css/statistics.css') }}?v={{ @filemtime(public_path('css/statistics.css')) ?: '1' }}" />
 
   <!-- Chart.js for Mood Statistics visualizations -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 
   <!-- Data & Application JavaScript Modules (loaded in dependency order) -->
-  <script src="{{ asset('data/mockData.js') }}" defer></script>
-  <script src="{{ asset('js/utils.js') }}" defer></script>
-  <script src="{{ asset('js/authentication.js') }}" defer></script>
-  <script src="{{ asset('js/navigation.js') }}" defer></script>
-  <script src="{{ asset('js/dashboard.js') }}" defer></script>
-  <script src="{{ asset('js/mood.js') }}" defer></script>
-  <script src="{{ asset('js/journal.js') }}" defer></script>
-  <script src="{{ asset('js/history.js') }}" defer></script>
-  <script src="{{ asset('js/statistics.js') }}" defer></script>
-  <script src="{{ asset('js/profile.js') }}" defer></script>
-  <script src="{{ asset('js/app.js') }}" defer></script>
+  <script src="{{ asset('data/mockData.js') }}?v={{ @filemtime(public_path('data/mockData.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/utils.js') }}?v={{ @filemtime(public_path('js/utils.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/authentication.js') }}?v={{ @filemtime(public_path('js/authentication.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/navigation.js') }}?v={{ @filemtime(public_path('js/navigation.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/dashboard.js') }}?v={{ @filemtime(public_path('js/dashboard.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/mood.js') }}?v={{ @filemtime(public_path('js/mood.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/journal.js') }}?v={{ @filemtime(public_path('js/journal.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/history.js') }}?v={{ @filemtime(public_path('js/history.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/statistics.js') }}?v={{ @filemtime(public_path('js/statistics.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/profile.js') }}?v={{ @filemtime(public_path('js/profile.js')) ?: '1' }}" defer></script>
+  <script src="{{ asset('js/app.js') }}?v={{ @filemtime(public_path('js/app.js')) ?: '1' }}" defer></script>
 </head>
 
 <body data-page="login">

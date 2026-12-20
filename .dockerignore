@@ -63,10 +63,10 @@ storage/framework/testing/*
 storage/framework/views/*
 !storage/framework/views/.gitignore
 
-# File prototipe standalone lama di root (Laravel memakai public/ dan resources/views/)
+# File prototipe standalone lama dan script Windows di root (Laravel memakai public/ dan resources/views/)
 index.html
 server.js
-start-mindora.bat
+*.bat
 README.md
 css
 js

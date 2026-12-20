@@ -1,6 +1,13 @@
 @echo off
+setlocal
 cd /d "%~dp0"
-echo Starting Mindora at http://localhost:8080 ...
-start "" cmd /c "timeout /t 1 /nobreak >nul & start "" http://localhost:8080"
-node server.js
-if errorlevel 1 pause
+
+rem ============================================================================
+rem start-mindora.bat
+rem Membuka website production Mindora (https://mindora.allyspace.my.id).
+rem Catatan: Tidak lagi menjalankan prototipe lama server.js di port 8080.
+rem Untuk development lokal Docker, jalankan: jalankan-mindora-dev.bat
+rem ============================================================================
+
+call "%~dp0buka-mindora-production.bat"
+endlocal

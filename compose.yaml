@@ -52,6 +52,11 @@ services:
     depends_on:
       app:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/up || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - mindora_net
 
@@ -110,7 +115,7 @@ services:
       - mindora_net
 
   # ----------------------------------------------------------------------------
-  # 5. CLOUDFLARE TUNNEL (Disediakan untuk fase deployment publik nanti)
+  # 5. CLOUDFLARE TUNNEL
   # Menggunakan profile "tunnel" agar tetap nonaktif saat development lokal.
   # ----------------------------------------------------------------------------
   cloudflared:

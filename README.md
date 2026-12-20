@@ -1,225 +1,380 @@
 # Mindora — Mental Wellness Journal
 
-> **Soft Pastel Wellness — A Gentle Space for Your Mind.**
+> **Ruang digital yang tenang untuk mencatat suasana hati harian, menulis jurnal pribadi, dan memahami pola emosimu.**
 
-Mindora is a responsive frontend web application designed as a calm, personal digital sanctuary where users can check in on their daily mood, receive empathetic motivational notes, write personal journal entries freely, review past check-ins on a calendar and timeline, and explore visual mood statistics.
+Mindora adalah aplikasi web jurnal kesehatan mental berbasis **Laravel 13**, **MySQL 8.4**, **Nginx**, dan **Docker** dengan antarmuka bernuansa *Dreamy Pastel Y2K & Bunny Sanctuary*.
 
 ---
 
-## Technology Stack
+## A. Pengenalan Mindora
 
-| Technology | Purpose |
+### Apa itu Mindora?
+Mindora adalah aplikasi jurnal kesehatan mental pribadi yang berjalan di browser. Pengguna dapat mencatat kondisi emosional harian (*mood check-in*), membaca pesan motivasi yang sesuai dengan perasaannya, menulis catatan harian (*journal*), melihat riwayat suasana hati di kalender, serta memantau grafik perkembangan emosi dari waktu ke waktu.
+
+### Tujuan Mindora
+Membantu pengguna membangun kebiasaan refleksi diri secara konsisten melalui tampilan yang lembut, sederhana, tidak menghakimi, dan mudah digunakan setiap hari.
+
+### Masalah yang Ingin Diselesaikan
+- Banyak orang sulit mengenali perubahan pola suasana hati mereka dalam jangka mingguan atau bulanan karena catatan tersebar atau tidak tersimpan rapi.
+- Sebagian pengguna merasa canggung menulis jurnal atau sekadar mengecek kondisi emosi karena antarmuka aplikasi lain terasa terlalu rumit atau kaku.
+
+### Manfaat bagi Pengguna
+- Membiasakan kesadaran diri (*self-awareness*) melalui 1 kali *mood check-in* setiap hari.
+- Memberikan ruang menulis jurnal yang bebas tanpa paksaan harus selalu memilih mood.
+- Menyajikan riwayat kalender dan statistik visual agar pola emosi lebih mudah dipahami.
+
+---
+
+## B. Fitur Aplikasi
+
+Seluruh fitur di bawah ini tersedia di dalam kode aplikasi Mindora saat ini:
+
+1. **Registrasi dan Login**
+   - Pendaftaran akun baru (`POST /api/register`) dengan validasi nama, email unik, dan konfirmasi kata sandi (minimal 6 karakter).
+   - Login berbasis session Laravel (`POST /api/login`) dengan opsi *Remember Me*, proteksi batas percobaan login (*rate limiting*), dan form permintaan reset kata sandi (`POST /api/forgot-password`; pengiriman email mengikuti konfigurasi mail Laravel).
+   - Sapaan personal yang membedakan pengguna baru (`Welcome`) dan pengguna yang kembali login (`Welcome back`).
+2. **Dashboard**
+   - Menampilkan ringkasan mood hari ini, tombol cepat menuju *Mood Check-in*, pratinjau catatan jurnal terbaru, ringkasan mood 7 hari terakhir, serta akses cepat ke halaman lainnya.
+3. **Mood Check-in (Maksimal 1 Kali per Hari)**
+   - Tersedia 5 kategori mood yang tersimpan di database:
+     - **Happy** 😄
+     - **Good** 🙂
+     - **Neutral** 😐
+     - **Tired** 😔
+     - **Sad** 😢
+   - Sistem membatasi agar setiap pengguna hanya melakukan 1 kali *mood check-in* per tanggal kalender (`mood_checkins`). Jika sudah mengisi hari ini, halaman akan menampilkan hasil mood dan pesan motivasi hari ini.
+4. **Pesan Motivasi (*Motivational Messages*)**
+   - Setiap *mood check-in* dipasangkan dengan pesan dukungan yang tersimpan di tabel `motivational_messages` sesuai kategori mood yang dipilih.
+5. **Journal**
+   - Membuat, membaca detail, mengedit, dan menghapus catatan jurnal (`GET/POST/PUT/DELETE /api/journals`).
+   - Dilengkapi pencarian berdasarkan judul atau isi serta filter berdasarkan tanggal.
+   - Menghapus jurnal meminta konfirmasi melalui dialog modal.
+   - **Aturan kemandirian jurnal:** Pengguna boleh menulis lebih dari 1 jurnal per hari, tidak wajib melakukan *mood check-in* untuk menulis jurnal, dan aktivitas jurnal tidak mengubah hitungan statistik mood.
+6. **Mood History**
+   - Kalender bulanan interaktif untuk memilih tanggal tertentu dan melihat daftar riwayat *mood check-in* beserta pesan motivasinya (`GET /api/history`).
+7. **Statistics**
+   - Filter rentang waktu **7 hari**, **30 hari**, atau **90 hari** (`GET /api/statistics`).
+   - Menampilkan total check-in, mood paling dominan, persentase mood positif (*Happy* + *Good*), serta visualisasi grafik **Doughnut**, **Bar**, dan **Line** menggunakan Chart.js.
+   - Perhitungan statistik murni diambil dari data `mood_checkins` (tidak menghitung jurnal).
+8. **Profile**
+   - Melihat ringkasan akun dan jumlah total check-in serta jurnal (`GET /api/profile`).
+   - Mengedit nama, email, bio singkat (maksimal 180 karakter), memilih tipe avatar (inisial nama, 6 pilihan emoji preset, atau upload foto profil JPG/PNG/WEBP maksimal 2 MB).
+9. **Logout**
+   - Keluar dari sesi aplikasi secara aman (`POST /api/logout`) dan kembali ke halaman Login.
+
+---
+
+## C. Teknologi yang Digunakan
+
+| Teknologi | Peran Sederhana |
 |---|---|
-| **HTML5** | Semantic page structure across all 9 views |
-| **CSS3** | Soft Pastel Wellness theme, page-specific pastel identities, and responsive desktop/tablet/mobile layouts |
-| **JavaScript (ES6+)** | Application state, form validation, routing, DOM rendering, and business rules |
-| **Chart.js (v4)** | Doughnut, Bar, and Line visualizations on the Mood Statistics page |
-| **LocalStorage / SessionStorage** | Client-side persistence for prototype accounts, check-ins, and journal entries |
-
-No frameworks, bundlers, or backend services are required. The storage helpers in `js/utils.js` are separated from UI code so a real backend (such as Supabase) can be plugged in during a later phase without rewriting the interface.
+| **Laravel 13** | Kerangka kerja backend PHP yang mengatur routing, session login, validasi, API JSON, dan tampilan Blade |
+| **PHP 8.5 (PHP-FPM)** | Mesin pengeksekusi kode Laravel di dalam container aplikasi |
+| **MySQL 8.4** | Database relasional tempat menyimpan data user, mood, pesan motivasi, check-in, jurnal, dan session |
+| **Nginx** | Web server penerima request HTTP yang melayani CSS/JS/gambar dari `public/` dan meneruskan request PHP ke PHP-FPM |
+| **HTML5, CSS3, Vanilla JS, Chart.js** | Antarmuka halaman di `resources/views/mindora.blade.php`, styling di `public/css/`, logika interaksi di `public/js/`, dan grafik di `Statistics` |
+| **Docker & Docker Compose** | Membungkus aplikasi agar berjalan konsisten di berbagai komputer tanpa repot instal PHP/MySQL secara manual |
+| **phpMyAdmin** | Antarmuka web untuk melihat isi tabel MySQL secara visual saat dibutuhkan |
+| **Cloudflare Tunnel** | Penghubung aman dari internet (`https://mindora.allyspace.my.id`) ke server production tanpa membuka port database atau Nginx ke publik |
+| **Git & GitHub** | Menyimpan riwayat perubahan kode dan menyinkronkan versi terbaru antar komputer melalui branch `main` |
 
 ---
 
-## Folder Structure
+## D. Arsitektur Aplikasi
+
+Pada lingkungan **Development**, browser mengakses Nginx di port lokal `8080`. Nginx meneruskan file statis (`public/`) secara langsung atau mengirim request dinamis ke `app` (PHP-FPM Laravel), lalu Laravel membaca dan menyimpan data ke `mysql`. Data database dan foto profil disimpan di Docker Volume terpisah. Pada lingkungan **Production**, traffic masuk dari browser melalui Cloudflare Tunnel (`cloudflared`) secara internal ke Nginx tanpa membuka port publik langsung.
+
+```mermaid
+flowchart LR
+    U["Browser Pengguna"] -->|"Dev: http://localhost:8080"| N["Nginx (Web Server)"]
+    U -->|"Prod: https://mindora.allyspace.my.id"| CF["Cloudflare Tunnel (cloudflared)"]
+    CF -->|"Internal Docker Network"| N
+    N -->|"Aset Statis (public/)"| N
+    N -->|"FastCGI Port 9000"| A["Laravel 13 / PHP-FPM (app)"]
+    A -->|"SQL Port 3306"| DB["MySQL 8.4 (mysql)"]
+    PMA["phpMyAdmin (Dev: 127.0.0.1:8081)"] -->|"SQL Port 3306"| DB
+    DB --- V1["Docker Volume (Data MySQL)"]
+    A --- V2["Docker Volume (storage/app/public)"]
+```
+
+---
+
+## E. Struktur Folder
+
+Berikut folder dan file penting pada proyek Mindora:
 
 ```text
 Mindora/
-├── index.html                  # App shell, auth screens (Login & Register), sidebar, mobile nav, modal & toast roots
-├── README.md                   # Project documentation
-├── assets/
-│   └── images/
-│       └── mindora-logo.jpg    # Official Mindora brand logo
-├── css/
-│   ├── style.css               # Design tokens, typography, page backgrounds, auth pages, shell, profile, modal/toast
-│   ├── dashboard.css           # Dashboard welcome banner & 5-card grid
-│   ├── mood.css                # 4 pastel mood cards & motivational message screen
-│   ├── journal.css             # Journal list toolbar/cards & diary editor layout
-│   ├── history.css             # Interactive monthly calendar & timeline list
-│   └── statistics.css          # Period pills, summary KPI cards & Chart.js containers
-├── data/
-│   └── mockData.js             # Mood definitions, empathetic messages, demo user, 90-day mock check-ins & journals
-└── js/
-    ├── utils.js                # LocalStorage helpers, date formatting, HTML escaping, modals & toasts
-    ├── authentication.js       # Sign in, Register, Forgot Password modal, Remember Me, Logout
-    ├── navigation.js           # Switches between all 9 pages & highlights active desktop/mobile nav items
-    ├── dashboard.js            # Renders greeting, Today's Mood, Check-in CTA, Journal preview, 7-day strip, Quick Access
-    ├── mood.js                 # Mood selection, 1-check-in-per-day enforcement, motivational message display
-    ├── journal.js              # Journal list, live search/date filtering, Journal Editor CRUD & delete confirmation
-    ├── history.js              # Interactive calendar (clickable day filter), date filter & timeline view
-    ├── statistics.js           # Dynamic mood calculations (excluding journals) & Chart.js Doughnut/Bar/Line charts
-    ├── profile.js              # User profile view, Edit Profile form & wellness counts
-    └── app.js                  # App bootstrap: seeds prototype storage & binds global listeners
+├── app/
+│   ├── Http/Controllers/Api/       # Controller API (Auth, Mood, Journal, History, Statistics, Profile)
+│   └── Models/                     # Model Eloquent (User, Mood, MotivationalMessage, MoodCheckin, Journal)
+├── bootstrap/
+│   └── app.php                     # Konfigurasi routing, trusted proxy Cloudflare, dan middleware Laravel 13
+├── config/                         # Konfigurasi Laravel (app, database, session, logging, filesystems)
+├── database/
+│   ├── migrations/                 # 8 file migrasi tabel MySQL + trigger kepemilikan jurnal
+│   └── seeders/                    # MoodSeeder (5 mood) & MotivationalMessageSeeder (10 pesan)
+├── docker/
+│   └── nginx/default.conf          # Konfigurasi Nginx untuk Laravel & folder /storage/
+├── public/
+│   ├── assets/images/              # Logo resmi Mindora (mindora-logo.jpg)
+│   ├── css/                        # Stylesheet tampilan terbaru (style, dashboard, mood, journal, history, statistics)
+│   ├── data/mockData.js            # Definisi kategori mood & label pendukung di frontend
+│   ├── js/                         # Modul JavaScript frontend (app, utils, authentication, navigation, dll.)
+│   └── index.php                   # Entry point HTTP Laravel
+├── resources/
+│   └── views/mindora.blade.php     # Tampilan utama SPA Mindora (9 halaman dalam 1 shell Blade)
+├── routes/
+│   └── web.php                     # Route halaman utama "/" dan endpoint API "/api/*"
+├── storage/                        # Log, cache framework, dan direktori upload foto profil
+├── tests/                          # Automated tests berbasis Pest / PHPUnit
+├── compose.yaml                    # Konfigurasi Docker Compose DEVELOPMENT (project: mindora-dev)
+├── compose.production.yaml         # Konfigurasi Docker Compose PRODUCTION (project: mindora-prod)
+├── Dockerfile                      # Multi-stage build image PHP 8.5 FPM (runtime) & Nginx (web)
+├── .dockerignore                   # Daftar file yang tidak ikut masuk ke image Docker
+├── .env.docker.example             # Contoh konfigurasi environment untuk Docker development
+├── .env.production.example         # Contoh konfigurasi environment untuk Docker production
+├── .gitignore                      # Melindungi file rahasia & backup agar tidak ikut ter-commit ke Git
+├── buka-mindora-production.bat     # Script Windows untuk langsung membuka https://mindora.allyspace.my.id
+├── start-mindora.bat               # Shortcut utama Windows (mengarahkan ke website production)
+├── jalankan-mindora-dev.bat        # Script Windows untuk menyalakan Docker development di localhost:8080
+├── cek-status-mindora-dev.bat      # Script Windows untuk memeriksa status container & koneksi dev lokal
+└── README.md                       # Dokumentasi lengkap proyek Mindora
 ```
 
----
-
-## How to Run Locally
-
-1. **No installation is required** — Mindora uses pure HTML, CSS, and JavaScript.
-2. **Option A — Built-in Local Server (recommended, zero dependencies):**
-   - Double-click `start-mindora.bat`, **or**
-   - Open a terminal in the `Mindora` folder and run:
-     ```bash
-     node server.js
-     ```
-   Then open `http://localhost:8080` in your browser.
-   *(Note: If you use the editor's **F5 / Run** button to open `http://localhost:8080`, make sure `node server.js` or `start-mindora.bat` is running first.)*
-3. **Option B — VS Code Live Server or Direct Browser Open:**
-   Open `index.html` with VS Code **Live Server**, or open `index.html` directly in your browser. *(Note: Chart.js and Google Fonts load from CDNs, so an internet connection is needed for charts and webfonts.)*
-
-### Demo Account
-On first visit, Mindora seeds a demo account pre-filled on the Login screen:
-- **Email:** `amara.lane@mindora.app`
-- **Password:** `mindora123`
-
-*(Today's mood check-in is intentionally left open for Amara so you can try the Mood Check-in flow immediately after signing in. You can also register a brand-new account to see all empty states.)*
+> **Catatan tentang file di root:** File lama `index.html`, `css/`, `js/`, `data/`, dan `server.js` di folder root adalah arsip prototipe awal sebelum integrasi Laravel. Aplikasi Mindora aktif sekarang berjalan melalui **Laravel** menggunakan `resources/views/mindora.blade.php` dan folder `public/`.
 
 ---
 
-## Main Features & Rules
+## F. Persiapan Sebelum Menjalankan
 
-1. **9 Connected Pages:**
-   - **Login** & **Register** (with show/hide password toggle, Remember Me, Forgot Password reset modal, and input validation)
-   - **Dashboard** (personalized greeting, Today's Mood, Mood Check-in card, Recent Journal preview, 7-Day Mood Overview, Quick Access)
-   - **Mood Check-in** (5 pastel mood cards: Happy 😄, Good 🙂, Neutral 😐, Tired 😔, Sad 😢)
-   - **Journal** & **Journal Editor / Detail** (create, read, edit, delete with confirmation, live search, date filter)
-   - **Mood History** (interactive monthly calendar with clickable days, date filter, and timeline)
-   - **Mood Statistics** (Last 7 / 30 / 90 Days filter, KPI cards, Doughnut, Bar, and Line charts)
-   - **Profile** (avatar initials, display name, email, creation date, Edit Profile, Sign Out)
-2. **One Check-in Per Day Rule:**
-   `hasCheckedInToday(userId)` in `js/mood.js` compares saved check-in dates against today's local `YYYY-MM-DD` date key. Once checked in, returning to Mood Check-in displays today's saved mood and motivational message instead of allowing duplicate entries.
-3. **Journal Independence:**
-   Writing, editing, or deleting journals in `js/journal.js` never requires choosing a mood, allows multiple entries on the same day, never creates mood check-ins, and never affects Mood Statistics.
+Pastikan komputer Windows Anda sudah memiliki aplikasi berikut:
+
+1. **Git** — untuk mengunduh (`clone`) dan memperbarui (`pull`) kode dari GitHub.
+2. **Docker Desktop** — pastikan aktif dengan status *Engine running* (disarankan memakai WSL 2 backend di Windows).
+3. **Browser Modern** — seperti Google Chrome, Microsoft Edge, atau Firefox.
+4. **Terminal PowerShell** — bawaan Windows untuk menjalankan perintah Git atau Docker bila diperlukan.
 
 ---
 
-## How LocalStorage Persistence Works
+## G. Cara Menjalankan Mindora
 
-`js/utils.js` defines five keys under `STORAGE_KEYS`:
-- `mindora_initialized_v1` — Prevents re-seeding demo data after the first visit.
-- `mindora_users_v1` — Stores local prototype user accounts.
-- `mindora_session_v1` — Stores the signed-in user ID (saved in `localStorage` when **Remember me** is checked, or `sessionStorage` when unchecked).
-- `mindora_mood_checkins_v1` — Stores daily mood check-in records (`{ id, userId, date, mood, motivationalMessage, createdAt }`).
-- `mindora_journal_entries_v1` — Stores independent journal entries (`{ id, userId, title, content, date, updatedAt }`).
+Proyek ini memisahkan **Development Lokal** dan **Website Production** secara tegas agar aman dan tidak membingungkan.
 
-To reset the prototype back to its original seeded state, clear your browser's LocalStorage for the site and reload.
+### 1. Menjalankan Development Lokal (`http://localhost:8080`)
+
+#### Cara Termudah di Windows (Otomatis)
+Cukup klik dua kali file:
+- **`jalankan-mindora-dev.bat`**
+
+Script tersebut secara otomatis memeriksa Docker Desktop, membuat `.env.docker` jika belum ada, memastikan volume development tersedia, membangun ulang image Docker terbaru (`--build`), membersihkan cache view Laravel, menjalankan migrasi dan seeder awal secara aman (tanpa menghapus data), lalu membuka `http://localhost:8080` di browser.
+
+#### Langkah Manual untuk Pengguna Baru yang Clone dari GitHub
+Jika ingin menjalankan langkah demi langkah lewat **PowerShell**:
+
+1. **Clone repository terbaru:**
+   ```powershell
+   git clone https://github.com/cyber579/Mindora.git
+   ```
+2. **Masuk ke folder proyek:**
+   ```powershell
+   cd Mindora
+   ```
+3. **Buat `.env.docker` dari template contoh:**
+   ```powershell
+   Copy-Item .env.docker.example .env.docker
+   ```
+   Buka file `.env.docker`, lalu isi:
+   - `DB_PASSWORD` (misalnya password lokal pilihan Anda)
+   - `DB_ROOT_PASSWORD` (misalnya password root lokal pilihan Anda)
+   - `APP_KEY` (boleh dikosongkan sementara jika akan menjalankan `jalankan-mindora-dev.bat`, atau isi key Laravel format `base64:...`)
+4. **Siapkan volume development (khusus komputer baru yang belum pernah membuat volume):**
+   ```powershell
+   docker volume create mindora_mindora_mysql_data
+   docker volume create mindora_mindora_storage_public
+   ```
+5. **Jalankan Docker Compose development (`mindora-dev`):**
+   ```powershell
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml up -d --build
+   ```
+   > **Penting:** Selalu sertakan `--build` setelah `git pull` agar container `app` memakai `mindora.blade.php` versi terbaru.
+6. **Tunggu hingga container `mysql`, `app`, dan `nginx` berstatus `healthy`:**
+   ```powershell
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml ps
+   ```
+7. **Siapkan tabel database & bersihkan cache view (untuk setup baru / setelah update):**
+   ```powershell
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml exec app php artisan optimize:clear
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml exec app php artisan migrate --force
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml exec app php artisan db:seed --force
+   ```
+   *(Jika `APP_KEY` di `.env.docker` masih kosong saat awal setup, isi `APP_KEY` di `.env.docker` dengan hasil `docker compose --env-file .env.docker -p mindora-dev -f compose.yaml exec app php artisan key:generate --show --no-ansi` lalu jalankan ulang langkah 5).*
+8. **Buka aplikasi di browser:**
+   Akses **`http://localhost:8080`**.
 
 ---
 
-## Key JavaScript Functions to Study
+### 2. Membuka Website Production (`https://mindora.allyspace.my.id`)
 
-- `initializePrototypeStorage()` (`js/utils.js`) — Seeds initial demo data only once on first load.
-- `navigateTo(pageName, options)` (`js/navigation.js`) — Protects authenticated routes, updates `body[data-page]` for pastel backgrounds, syncs active navigation, and renders the target screen.
-- `handleLoginSubmit(event)` & `handleRegisterSubmit(event)` (`js/authentication.js`) — Validates credentials and manages local session state.
-- `hasCheckedInToday(userId)` & `confirmMoodCheckin()` (`js/mood.js`) — Enforces one mood check-in per calendar day and pairs the mood with an empathetic message.
-- `saveJournal(existingId)` & `confirmDeleteJournal(entryId, onDeleted)` (`js/journal.js`) — Implements independent journal creation, editing, and modal-confirmed deletion.
-- `renderHistoryCalendar(userCheckins)` (`js/history.js`) — Generates a monthly calendar grid where clicking any day filters the mood timeline.
-- `calculateMoodStatistics(userId, periodDays)` & `renderStatisticsCharts(stats)` (`js/statistics.js`) — Dynamically summarizes `moodCheckins` by 7/30/90 days and renders Doughnut, Bar, and Line charts with Chart.js.
+Untuk langsung membuka website online Mindora tanpa mengetik alamatnya secara manual:
+- Klik dua kali **`buka-mindora-production.bat`** (atau **`start-mindora.bat`**).
+- Atau buka langsung melalui browser: **`https://mindora.allyspace.my.id`**.
+
+> **PENTING — Jangan Tertukar dengan Database Lokal:**
+> Membuka `https://mindora.allyspace.my.id` melalui `buka-mindora-production.bat` atau `start-mindora.bat` berarti Anda mengakses **website production yang memakai database production di server**, **bukan** database development lokal di komputer Anda. Script pembuka production tersebut sama sekali tidak menjalankan, menghentikan, atau mengubah container Docker apa pun.
 
 ---
 
-## Docker Compose Operations (Laravel + MySQL + Nginx + Cloudflare Tunnel)
+## H. phpMyAdmin
 
-Mindora runs as a full-stack Laravel 13 + PHP 8.5 FPM + MySQL 8.4 + Nginx application with separate Docker Compose files for development and production.
+phpMyAdmin digunakan untuk memeriksa isi database secara visual melalui browser.
 
-### Why Development and Production Use Separate Compose Project Names
+### phpMyAdmin Development (Port `8081`)
+Terhubung ke container MySQL development (`mindora_mysql` dalam project `mindora-dev`).
+1. Nyalakan service phpMyAdmin development:
+   ```powershell
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools up -d phpmyadmin
+   ```
+2. Buka di browser: **`http://127.0.0.1:8081`**.
+3. Login menggunakan `DB_USERNAME` / `DB_PASSWORD` (atau `root` + `DB_ROOT_PASSWORD`) yang ada di file `.env.docker` Anda sendiri.
+4. Matikan jika sudah selesai:
+   ```powershell
+   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools stop phpmyadmin
+   ```
 
-Both environments define a `mysql` service (`DB_HOST=mysql` inside their own private Docker bridge networks). Previously, both Compose files defaulted to the folder name `mindora`, which caused service and network collisions (including conflicts on the `mysql` container).
+### phpMyAdmin Production
+- Konfigurasi production (`compose.production.yaml`) **tidak menyertakan phpMyAdmin secara permanen** demi keamanan agar tidak ada antarmuka administrasi database yang terbuka ke internet.
+- Apabila administrator perlu memeriksa database production secara lokal (misalnya di host yang menjalankan container `mindora_prod_mysql`), container phpMyAdmin hanya boleh dijalankan secara lokal di `127.0.0.1` (misalnya port `8082` pada jaringan internal `mindora-prod`) dan memakai kredensial dari `.env.production` — **jangan pernah memublikasikan port phpMyAdmin ke `0.0.0.0` atau internet**.
 
-To completely isolate the two stacks:
-- **Development (`compose.yaml`)** uses Compose project name **`mindora-dev`** and network `mindora-dev_mindora_net`.
-- **Production (`compose.production.yaml`)** uses Compose project name **`mindora-prod`** and network `mindora-prod_mindora_prod_net`.
+### Perbedaan Database Development dan Production
+- **Development (`mindora-dev`):** Dipakai untuk belajar, uji coba fitur, atau eksperimen tampilan di `http://localhost:8080`. Data tersimpan di `mindora_mindora_mysql_data`.
+- **Production (`mindora-prod`):** Berisi data asli pengguna pada website `https://mindora.allyspace.my.id`. Data tersimpan di `mindora_mindora_prod_mysql_data` dan wajib dijaga agar tidak terhapus atau tertimpa.
 
-Because each stack has its own project name and network, starting, stopping, or recreating development services never stops, replaces, or conflicts with production services (and vice versa).
+---
 
-### Protected Persistent Volumes (Do Not Delete)
+## I. Docker Volume
 
-Both Compose configurations reference their existing external Docker volumes by exact name so upgrading or switching project names never creates a blank database volume or deletes stored data:
+### Apa itu Docker Volume?
+Docker Volume adalah ruang penyimpanan permanen yang dikelola oleh Docker di luar container. Jika container dimatikan atau dibuat ulang saat update kode, container baru tetap terhubung ke data yang sama selama volumenya tidak dihapus.
 
-| Environment | Volume Role | Exact Docker Volume Name |
+### Daftar Volume Mindora
+
+| Lingkungan | Fungsi Volume | Nama Resmi Docker Volume |
 |---|---|---|
-| **Production** | MySQL 8.4 database (`users`, `moods`, `motivational_messages`, `mood_checkins`, `journals`, `sessions`, etc.) | **`mindora_mindora_prod_mysql_data`** *(NEVER delete)* |
-| **Production** | Uploaded profile photos (`storage/app/public`) | **`mindora_mindora_prod_storage_public`** *(NEVER delete)* |
-| **Development** | Local Docker MySQL 8.4 database | **`mindora_mindora_mysql_data`** |
-| **Development** | Local Docker uploaded profile photos | **`mindora_mindora_storage_public`** |
+| **Development** | Database MySQL 8.4 lokal | `mindora_mindora_mysql_data` |
+| **Development** | Foto profil yang diunggah di lokal | `mindora_mindora_storage_public` |
+| **Production** | Database MySQL 8.4 production *(JANGAN DIHAPUS)* | `mindora_mindora_prod_mysql_data` |
+| **Production** | Foto profil production *(JANGAN DIHAPUS)* | `mindora_mindora_prod_storage_public` |
 
-> **CRITICAL WARNING:** **Never run `docker compose down -v` or `docker volume prune` as routine cleanup.** The `-v` flag removes attached persistent volumes and can cause permanent data loss. Always use `stop` or `down` (without `-v`).
-
-*(Note: Because these volumes are declared `external: true`, if you ever deploy to a brand-new server that does not have the volumes yet, create them once beforehand with `docker volume create <volume_name>`.)*
-
-### 1. Start Development Services (`mindora-dev`)
-
-Copy `.env.docker.example` to `.env.docker` (fill in placeholder values locally; never commit `.env.docker`), then start the development stack (`http://127.0.0.1:8080`):
-
-```bash
-docker compose --env-file .env.docker -p mindora-dev -f compose.yaml up -d --build
+### Cara Memeriksa Volume
+```powershell
+docker volume ls
+```
+Untuk melihat detail salah satu volume:
+```powershell
+docker volume inspect mindora_mindora_mysql_data
 ```
 
-### 2. Start phpMyAdmin (Development Only)
+> **PERINGATAN KERAS:**
+> **Jangan pernah menjalankan `docker compose down -v`, `docker volume rm`, atau `docker volume prune` tanpa memahami akibatnya.** Opsi `-v` menghapus volume yang terhubung sehingga seluruh akun, jurnal, dan riwayat mood di database bisa hilang permanen.
 
-phpMyAdmin runs under the optional `tools` profile at `http://127.0.0.1:8081`:
+---
 
-```bash
-docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools up -d phpmyadmin
-```
+## J. Perintah Docker yang Sering Digunakan (Khusus Development)
 
-Stop phpMyAdmin when finished:
+Seluruh perintah berikut menggunakan project `-p mindora-dev` dan file `compose.yaml`, sehingga **tidak mengganggu container production (`mindora-prod`)**:
 
-```bash
-docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools stop phpmyadmin
-```
-
-### 3. Start Production Services (`mindora-prod`)
-
-Copy `.env.production.example` to `.env.production` (fill in `APP_KEY`, database passwords, and `CLOUDFLARE_TUNNEL_TOKEN`; never commit `.env.production`).
-
-Start core production services (`mysql`, `app`, `nginx`):
-
-```bash
-docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml up -d --build
-```
-
-Start production including Cloudflare Tunnel (`tunnel` profile):
-
-```bash
-docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel up -d
-```
-
-### 4. Check Container Health
-
-- **Development:**
-  ```bash
-  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml ps
+- **Menjalankan & memperbarui tampilan development:**
+  ```powershell
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml up -d --build
   ```
-- **Production:**
-  ```bash
-  docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel ps
+- **Melihat status container development (atau klik `cek-status-mindora-dev.bat`):**
+  ```powershell
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools ps
   ```
-
-### 5. Inspect Logs
-
-- **Development:**
-  ```bash
+- **Melihat log container development secara real-time:**
+  ```powershell
   docker compose --env-file .env.docker -p mindora-dev -f compose.yaml logs -f app nginx mysql
   ```
-- **Production:**
-  ```bash
-  docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel logs -f app nginx mysql cloudflared
+- **Menghentikan sementara container development (aman, data tetap tersimpan):**
+  ```powershell
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools stop
+  ```
+- **Memeriksa daftar volume Docker:**
+  ```powershell
+  docker volume ls
   ```
 
-### 6. Stop Development Without Affecting Production
+---
 
-```bash
-docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools stop
+## K. Troubleshooting
+
+### 1. `http://localhost:8080` menampilkan `ERR_CONNECTION_REFUSED`
+- **Penyebab:** Container Docker development (`mindora_nginx`, `mindora_app`, `mindora_mysql`) belum menyala, atau Docker Desktop belum berjalan.
+- **Solusi:** Pastikan Docker Desktop aktif, lalu jalankan **`jalankan-mindora-dev.bat`** (atau jalankan `docker compose --env-file .env.docker -p mindora-dev -f compose.yaml up -d --build`). Gunakan **`cek-status-mindora-dev.bat`** untuk mengecek statusnya.
+
+### 2. Container tidak mau berjalan saat pertama kali clone
+- **Penyebab umum:** File `.env.docker` belum dibuat, `DB_PASSWORD` / `DB_ROOT_PASSWORD` / `APP_KEY` masih kosong, atau volume `mindora_mindora_mysql_data` / `mindora_mindora_storage_public` belum dibuat.
+- **Solusi:** Pastikan `.env.docker` sudah disalin dari `.env.docker.example` dan password database terisi, lalu jalankan **`jalankan-mindora-dev.bat`** yang akan otomatis menyiapkan volume dan mengecek konfigurasi.
+
+### 3. Port `8080` atau `8081` sudah digunakan aplikasi lain
+- **Penyebab:** Ada aplikasi lain atau container lama yang masih memakai port `8080` / `8081`.
+- **Solusi:** Periksa aplikasi yang memakai port dengan `netstat -ano | Select-String ":8080 "`, matikan aplikasi bentrok tersebut, atau ubah sementara nilai `APP_PORT` / `PMA_PORT` di `.env.docker` milik Anda.
+
+### 4. Tampilan lama masih muncul (padahal sudah `git pull`)
+- **Penyebab umum:**
+  1. Menjalankan prototipe statis lama (`node server.js` atau membuka root `index.html`), bukan Docker Laravel.
+  2. Menjalankan Docker tanpa `--build` sehingga container `app` masih memakai image lama berisi `mindora.blade.php` lama.
+  3. Cache browser menyimpan CSS/JS lama atau cache view Laravel belum dibersihkan.
+- **Solusi:**
+  1. Pastikan mengambil kode terbaru dari `main` (`git pull origin main`).
+  2. Jalankan **`jalankan-mindora-dev.bat`** (otomatis melakukan `--build`, `php artisan optimize:clear`, dan membuka `http://localhost:8080`).
+  3. Jika browser masih menyimpan cache lama, tekan **`Ctrl + Shift + R`** sekali di browser. *(Tidak perlu menghapus database untuk memperbarui tampilan.)*
+
+### 5. Database tidak terhubung atau muncul error tabel belum ada
+- **Penyebab:** Container `mysql` masih proses inisialisasi awal, atau pada komputer baru migrasi belum pernah dijalankan.
+- **Solusi:** Tunggu hingga `mindora_mysql` berstatus `healthy`, lalu jalankan:
+  ```powershell
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml exec app php artisan migrate --force
+  docker compose --env-file .env.docker -p mindora-dev -f compose.yaml exec app php artisan db:seed --force
+  ```
+
+### 6. phpMyAdmin tidak bisa masuk atau gagal koneksi ke `mysql`
+- **Penyebab:** `mindora_mysql` belum `healthy`, atau password yang dimasukkan tidak sama dengan yang tersimpan saat volume MySQL pertama kali dibuat.
+- **Solusi:** Cek status `mindora_mysql` lewat `cek-status-mindora-dev.bat` dan pastikan memakai user `root` atau `DB_USERNAME` dengan password di `.env.docker`.
+
+### 7. CSS atau JavaScript tidak termuat
+- **Penyebab:** Container `nginx` gagal membaca folder `public/` atau request halaman tidak melalui `http://localhost:8080`.
+- **Solusi:** Jangan membuka file `.blade.php` atau `index.html` langsung dengan klik file di File Explorer. Selalu akses aplikasi melalui `http://localhost:8080` saat Docker development menyala.
+
+---
+
+## L. Version Control (Git & GitHub)
+
+- **Repository GitHub:** `https://github.com/cyber579/Mindora.git`
+- **Branch utama:** `main`
+
+### Mengambil kode terbaru dari GitHub
+```powershell
+git pull origin main
 ```
 
-*(Or `docker compose --env-file .env.docker -p mindora-dev -f compose.yaml --profile tools down` — **without `-v`**.)*
-
-### 7. Stop Production Without Affecting Development
-
-```bash
-docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel stop
+### Menyimpan perubahan (commit) dan mengirim ke GitHub (push)
+```powershell
+git status
+git add <nama-file-yang-diubah>
+git commit -m "pesan commit"
+git push origin main
 ```
 
-*(Or `docker compose --env-file .env.production -p mindora-prod -f compose.production.yaml --profile tunnel down` — **without `-v`**.)*
+### Pentingnya Menjaga File Environment Tetap Diabaikan Git
+File `.gitignore` mengecualikan `.env`, `.env.docker`, `.env.production`, dan file backup `.tar.gz`/`.sql` agar kredensial pribadi dan backup database tidak pernah terunggah ke GitHub. Hanya file contoh (`.env.docker.example` dan `.env.production.example`) yang boleh masuk repository.
 
+---
+
+## M. Keamanan
+
+- **Jangan pernah membagikan** isi file `.env`, `.env.docker`, atau `.env.production` kepada siapa pun atau mempostingnya di screenshot/chat publik.
+- **Jangan memasukkan** `APP_KEY`, password database, atau `CLOUDFLARE_TUNNEL_TOKEN` ke dalam kode sumber maupun GitHub.
+- **Jangan menghapus atau mengutak-atik database/volume production** (`mindora_mindora_prod_mysql_data` dan `mindora_mindora_prod_storage_public`).
+- **Jangan menjalankan** `docker compose down -v` atau `php artisan migrate:fresh` pada database yang berisi data penting.
