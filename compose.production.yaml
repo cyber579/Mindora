@@ -1,124 +1,180 @@
+
 # ==============================================================================
-# compose.production.yaml — Konfigurasi Production Docker Compose untuk VPS
-# Catatan penting:
-# 1. File ini terpisah dari compose.yaml lokal dan memakai project "mindora-prod".
-# 2. Selalu jalankan dengan "--env-file .env.production".
-# 3. Tidak ada port Nginx atau MySQL yang dibuka ke publik; traffic masuk hanya
-#    melalui Cloudflare Tunnel (cloudflared) ke http://nginx:80 secara internal.
+# compose.production.yaml — Mindora Production
+# Independent Services + Fault Isolation
+#
+# Environment: .env.production
+# Project: mindora
 # ==============================================================================
 
-name: mindora-prod
+name: mindora
 
 services:
+
   # ----------------------------------------------------------------------------
-  # 1. APP (PHP-FPM 8.5 + Laravel 13)
-  # Menggunakan image target "runtime" tanpa bind mount folder lokal Windows.
+  # 1. LARAVEL APP — PHP-FPM 8.5 + Laravel 13
   # ----------------------------------------------------------------------------
   app:
     build:
       context: .
       dockerfile: Dockerfile
       target: runtime
+
     container_name: mindora_prod_app
+
     restart: unless-stopped
+
     env_file:
       - .env.production
+
     volumes:
-      # Menyimpan foto profil upload user secara permanen pada named volume VPS
       - mindora_prod_storage_public:/var/www/html/storage/app/public
-    depends_on:
-      mysql:
-        condition: service_healthy
+
+    # Tidak menggunakan depends_on.
+    # Laravel tetap berjalan ketika MySQL tidak tersedia.
+
     healthcheck:
       test: ["CMD-SHELL", "pidof php-fpm || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 20s
+
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
     networks:
       - mindora_prod_net
 
+
   # ----------------------------------------------------------------------------
-  # 2. NGINX (Web Server Production)
-  # Menggunakan stage "web" di Dockerfile yang menyalin public/ dari versi image
-  # yang sama persis dengan PHP-FPM. Tidak membuka port ke host/publik.
+  # 2. NGINX — Production Web Server
   # ----------------------------------------------------------------------------
   nginx:
     build:
       context: .
       dockerfile: Dockerfile
       target: web
+
     container_name: mindora_prod_nginx
+
     restart: unless-stopped
+
     volumes:
       - mindora_prod_storage_public:/var/www/html/storage/app/public:ro
-    depends_on:
-      app:
-        condition: service_healthy
+
+    # Tidak menggunakan depends_on.
+    # Nginx tetap berjalan ketika Laravel berhenti.
+
     healthcheck:
-      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1/up || exit 1"]
+      test: ["CMD-SHELL", "nginx -t || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 5
+      start_period: 10s
+
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
     networks:
       - mindora_prod_net
 
+
   # ----------------------------------------------------------------------------
-  # 3. MYSQL 8.4 (Database Server Production)
-  # Tertutup dari internet publik (tanpa ports:). Hanya bisa diakses dari
-  # jaringan internal mindora_prod_net oleh service "app".
+  # 3. MYSQL 8.4 — Production Database
   # ----------------------------------------------------------------------------
   mysql:
     image: mysql:8.4
+
     container_name: mindora_prod_mysql
+
     restart: unless-stopped
-    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --log-bin-trust-function-creators=1
+
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      - --log-bin-trust-function-creators=1
+
     environment:
       MYSQL_DATABASE: ${DB_DATABASE}
       MYSQL_USER: ${DB_USERNAME}
       MYSQL_PASSWORD: ${DB_PASSWORD}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+
     volumes:
       - mindora_prod_mysql_data:/var/lib/mysql
+
     healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"]
+      test:
+        [
+          "CMD-SHELL",
+          "mysqladmin ping -h 127.0.0.1 -u root -p\"$$MYSQL_ROOT_PASSWORD\" --silent"
+        ]
       interval: 10s
       timeout: 5s
       retries: 10
       start_period: 30s
+
     logging:
       driver: json-file
       options:
         max-size: "10m"
         max-file: "3"
+
     networks:
       - mindora_prod_net
 
+
   # ----------------------------------------------------------------------------
-  # 4. CLOUDFLARE TUNNEL (Pintu Masuk Publik Aman ke mindora.allyspace.my.id)
-  # Menghubungkan subdomain di Cloudflare secara internal ke http://nginx:80
-  # melalui jaringan Docker tanpa membuka port HTTP/HTTPS pada firewall VPS.
+  # 4. CLOUDFLARE TUNNEL
   # ----------------------------------------------------------------------------
   cloudflared:
     image: cloudflare/cloudflared:latest
+
     container_name: mindora_prod_cloudflared
-    profiles: ["tunnel"]
+
+    profiles:
+      - tunnel
+
     restart: unless-stopped
+
     command: tunnel --no-autoupdate run
+
     environment:
       TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN}
-    depends_on:
-      nginx:
-        condition: service_healthy
+
+    # Tidak menggunakan depends_on.
+    # Tunnel tetap berjalan ketika Nginx berhenti.
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+    networks:
+      - mindora_prod_net
+
+
+  # ----------------------------------------------------------------------------
+  # PHPMYADMIN — Production Database Administration
+  # ----------------------------------------------------------------------------
+  phpmyadmin:
+    image: phpmyadmin:5-apache
+    container_name: mindora_prod_phpmyadmin
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:80"
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 2048K
     logging:
       driver: json-file
       options:
@@ -127,22 +183,26 @@ services:
     networks:
       - mindora_prod_net
 
+
+
 # ==============================================================================
-# VOLUMES — Mereferensikan langsung volume existing production agar project
-# "mindora-prod" selalu memakai mindora_mindora_prod_mysql_data (tidak membuat
-# volume kosong baru dan terlindungi dari "docker compose down -v").
+# VOLUMES — Existing Production Volumes
 # ==============================================================================
+
 volumes:
   mindora_prod_mysql_data:
     external: true
     name: mindora_mindora_prod_mysql_data
+
   mindora_prod_storage_public:
     external: true
     name: mindora_mindora_prod_storage_public
 
+
 # ==============================================================================
-# NETWORKS — Jaringan internal tertutup khusus production (mindora-prod)
+# NETWORK — Production Internal Network
 # ==============================================================================
+
 networks:
   mindora_prod_net:
     driver: bridge
