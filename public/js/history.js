@@ -215,6 +215,7 @@ function renderHistoryCalendar(userCheckins) {
       <span class="calendar-legend-item">${getMoodBunnySvg("neutral", "bunny-mascot--xs")} Neutral</span>
       <span class="calendar-legend-item">${getMoodBunnySvg("tired", "bunny-mascot--xs")} Tired</span>
       <span class="calendar-legend-item">${getMoodBunnySvg("sad", "bunny-mascot--xs")} Sad</span>
+      <span class="calendar-legend-item">${getMoodBunnySvg("angry", "bunny-mascot--xs")} Angry</span>
     </div>
   `;
 

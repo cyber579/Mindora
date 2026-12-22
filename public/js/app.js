@@ -60,6 +60,9 @@ function resetTransientViewState() {
   if (typeof stopDashboardGreetingRefresh === "function") {
     stopDashboardGreetingRefresh();
   }
+  if (typeof resetDashboardTransientState === "function") {
+    resetDashboardTransientState();
+  }
   selectedStatsPeriodDays = 30;
   isProfileEditing = false;
   draftProfileAvatar = null;

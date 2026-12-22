@@ -40,13 +40,36 @@ class MoodSeeder extends Seeder
                 'mood_emoji' => '😢',
                 'description' => 'Heavy, tender, or needing extra kindness right now.',
             ],
+            [
+                'mood_id' => 6,
+                'mood_name' => 'Angry',
+                'mood_emoji' => '😠',
+                'description' => 'Feeling angry, frustrated, irritated, or overwhelmed.',
+            ],
         ];
 
         foreach ($moods as $mood) {
-            DB::table('moods')->updateOrInsert(
-                ['mood_id' => $mood['mood_id']],
-                $mood
-            );
+            $existingByName = DB::table('moods')
+                ->where('mood_name', $mood['mood_name'])
+                ->first();
+
+            if ($existingByName) {
+                continue;
+            }
+
+            $idOccupied = DB::table('moods')
+                ->where('mood_id', $mood['mood_id'])
+                ->exists();
+
+            if ($idOccupied) {
+                DB::table('moods')->insert([
+                    'mood_name' => $mood['mood_name'],
+                    'mood_emoji' => $mood['mood_emoji'],
+                    'description' => $mood['description'],
+                ]);
+            } else {
+                DB::table('moods')->insert($mood);
+            }
         }
     }
 }

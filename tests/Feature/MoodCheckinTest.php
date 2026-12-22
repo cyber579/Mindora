@@ -4,7 +4,7 @@ use App\Models\Journal;
 use App\Models\MoodCheckin;
 use App\Models\User;
 
-test('authenticated users can retrieve all five seeded mood categories', function () {
+test('authenticated users can retrieve all six seeded mood categories', function () {
     $user = User::create([
         'name' => 'Amara Lane',
         'email' => 'amara@example.com',
@@ -13,9 +13,9 @@ test('authenticated users can retrieve all five seeded mood categories', functio
 
     $response = $this->actingAs($user)->getJson('/api/moods');
 
-    $response->assertOk()->assertJsonCount(5, 'moods');
+    $response->assertOk()->assertJsonCount(6, 'moods');
     $names = collect($response->json('moods'))->pluck('mood_name')->all();
-    expect($names)->toBe(['Happy', 'Good', 'Neutral', 'Tired', 'Sad']);
+    expect($names)->toBe(['Happy', 'Good', 'Neutral', 'Tired', 'Sad', 'Angry']);
 });
 
 test('user can create one mood check-in per day and duplicate daily check-in is prevented', function () {

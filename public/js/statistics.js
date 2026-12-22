@@ -189,7 +189,7 @@ function renderStatisticsCharts(stats) {
     return;
   }
 
-  const moodOrder = ["happy", "good", "neutral", "tired", "sad"];
+  const moodOrder = ["happy", "good", "neutral", "tired", "sad", "angry"];
   const labels = moodOrder.map((key) => MOOD_CATEGORIES[key].label);
   const values = moodOrder.map((key) => stats.counts[key] || 0);
   const totalValue = values.reduce((sum, count) => sum + count, 0);
@@ -386,7 +386,7 @@ function renderStatisticsCharts(stats) {
               font: { family: sharedFont.family, size: 12, weight: "600" },
               callback: (value) => {
                 const map = {
-                  1: "Sad",
+                  1: "Sad / Angry",
                   2: "Tired",
                   3: "Neutral",
                   4: "Good",

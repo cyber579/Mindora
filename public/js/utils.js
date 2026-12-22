@@ -428,7 +428,7 @@ function closeModal() {
 
 /**
  * Returns a consistent kawaii bunny mascot SVG sharing one base silhouette and
- * proportions across all 5 moods, changing only pastel aura and facial expression.
+ * proportions across all 6 moods, changing only pastel aura and facial expression.
  */
 function getMoodBunnySvg(moodKey, sizeClass = "") {
   const palettes = {
@@ -436,7 +436,8 @@ function getMoodBunnySvg(moodKey, sizeClass = "") {
     good: { halo: "#E3F6EE", earInner: "#FAD1E6", cheek: "#F9B8D4", accent: "#78BFA3" },
     neutral: { halo: "#DCEBFF", earInner: "#FAD1E6", cheek: "#F4C2DC", accent: "#88B5EE" },
     tired: { halo: "#F9E3F0", earInner: "#F5C2DE", cheek: "#F2AFCF", accent: "#B99AEF" },
-    sad: { halo: "#EDE5FF", earInner: "#F5C6E2", cheek: "#EBBAD7", accent: "#8FB8F8" }
+    sad: { halo: "#EDE5FF", earInner: "#F5C6E2", cheek: "#EBBAD7", accent: "#8FB8F8" },
+    angry: { halo: "#FFE5DC", earInner: "#FAD1E6", cheek: "#F6A89E", accent: "#E08B78" }
   };
 
   const c = palettes[moodKey] || palettes.neutral;
@@ -490,6 +491,20 @@ function getMoodBunnySvg(moodKey, sizeClass = "") {
         <path d="M54.5 71 Q60 66.5 65.5 71" stroke="#29204F" stroke-width="2.8" stroke-linecap="round" fill="none"/>
       `;
       break;
+    case "angry":
+      faceMarkup = `
+        <path d="M39 54.5 L50 58" stroke="#29204F" stroke-width="2.8" stroke-linecap="round"/>
+        <path d="M81 54.5 L70 58" stroke="#29204F" stroke-width="2.8" stroke-linecap="round"/>
+        <circle cx="45" cy="61" r="3.5" fill="#29204F"/>
+        <circle cx="75" cy="61" r="3.5" fill="#29204F"/>
+        <circle cx="44" cy="59.7" r="1.2" fill="#FFFFFF"/>
+        <circle cx="74" cy="59.7" r="1.2" fill="#FFFFFF"/>
+        <ellipse cx="37" cy="67.5" rx="4.8" ry="2.8" fill="${c.cheek}" opacity="0.88"/>
+        <ellipse cx="83" cy="67.5" rx="4.8" ry="2.8" fill="${c.cheek}" opacity="0.88"/>
+        <path d="M54.5 70.5 Q60 66.5 65.5 70.5" stroke="#29204F" stroke-width="2.8" stroke-linecap="round" fill="none"/>
+        <path d="M88 30 C92 26 98 28 96 33 C100 34 99 39 94 38" stroke="${c.accent}" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+      `;
+      break;
     default:
       // neutral
       faceMarkup = `
@@ -540,6 +555,32 @@ function getCalmBunnyStickerSvg(className = "") {
       <path d="M55 67.5 Q60 72 65 67.5" stroke="#29204F" stroke-width="2.8" stroke-linecap="round" fill="none"/>
       <path d="M24 30 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#B99AEF"/>
       <path d="M93 26 l1.8 4.4 4.4 1.8-4.4 1.8-1.8 4.4-1.8-4.4-4.4-1.8 4.4-1.8z" fill="#FFF1CE" stroke="#B99AEF" stroke-width="1.2"/>
+    </svg>
+  `;
+}
+
+/**
+ * Returns a gentle pastel bunny sticker covering its eyes with paws for hidden privacy states.
+ */
+function getNoPeekingBunnyStickerSvg(className = "") {
+  return `
+    <svg class="bunny-mascot ${escapeHtml(className)}" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+      <circle cx="60" cy="62" r="50" fill="#EDE5FF" stroke="#FFFFFF" stroke-width="4"/>
+      <ellipse cx="44" cy="30" rx="9.5" ry="22" transform="rotate(-11 44 30)" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="44" cy="30" rx="4.6" ry="14" transform="rotate(-11 44 30)" fill="#FAD1E6"/>
+      <ellipse cx="76" cy="30" rx="9.5" ry="22" transform="rotate(11 76 30)" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="76" cy="30" rx="4.6" ry="14" transform="rotate(11 76 30)" fill="#FAD1E6"/>
+      <ellipse cx="60" cy="64" rx="32" ry="27" fill="#FFFFFF" stroke="#29204F" stroke-width="3.2"/>
+      <ellipse cx="36.5" cy="70" rx="5" ry="3" fill="#F9B8D4"/>
+      <ellipse cx="83.5" cy="70" rx="5" ry="3" fill="#F9B8D4"/>
+      <ellipse cx="60" cy="66.5" rx="2.4" ry="1.7" fill="#F29EC8"/>
+      <path d="M55.5 70.5 Q60 74.5 64.5 70.5" stroke="#29204F" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+      <ellipse cx="45" cy="57.5" rx="10.5" ry="8.5" transform="rotate(-16 45 57.5)" fill="#FFFDF9" stroke="#29204F" stroke-width="3"/>
+      <ellipse cx="45" cy="59" rx="3.4" ry="2.3" transform="rotate(-16 45 59)" fill="#FAD1E6"/>
+      <ellipse cx="75" cy="57.5" rx="10.5" ry="8.5" transform="rotate(16 75 57.5)" fill="#FFFDF9" stroke="#29204F" stroke-width="3"/>
+      <ellipse cx="75" cy="59" rx="3.4" ry="2.3" transform="rotate(16 75 59)" fill="#FAD1E6"/>
+      <path d="M23 30 l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#B99AEF"/>
+      <path d="M90 29c0-2.4 3-3.8 4.6-1.4 1.6-2.4 4.6-1 4.6 1.4 0 2.7-4.6 5.8-4.6 5.8S90 31.7 90 29Z" fill="#F4A3C8"/>
     </svg>
   `;
 }

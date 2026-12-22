@@ -11,7 +11,7 @@
 
 .mood-options-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -60,6 +60,10 @@
 
 .mood-card--sad {
   background: linear-gradient(165deg, #ffffff 0%, var(--soft-lavender) 100%);
+}
+
+.mood-card--angry {
+  background: linear-gradient(165deg, #ffffff 0%, #ffe6de 100%);
 }
 
 /* Soften unselected cards subtly once a mood has been chosen so the active choice pops */

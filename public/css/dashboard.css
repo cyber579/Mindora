@@ -226,6 +226,90 @@
 }
 
 /* Recent Journal Preview inside Dashboard */
+.dash-journal-title-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.journal-privacy-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-lavender);
+  background-color: rgba(255, 255, 255, 0.92);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: transform var(--transition-gentle), background-color var(--transition-gentle),
+    border-color var(--transition-gentle), color var(--transition-gentle),
+    box-shadow var(--transition-gentle);
+}
+
+.journal-privacy-toggle-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--primary-lavender);
+  color: var(--primary-lavender-deep);
+  background-color: var(--soft-lavender);
+}
+
+.journal-privacy-toggle-btn.journal-privacy-toggle-btn--hidden {
+  background-color: var(--soft-lavender);
+  border-color: var(--primary-lavender);
+  color: var(--primary-lavender-deep);
+}
+
+.journal-privacy-toggle-btn:focus-visible {
+  outline: 2.5px solid var(--primary-lavender-deep);
+  outline-offset: 2px;
+}
+
+.dash-journal-privacy-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 26px 20px;
+  border-radius: 18px;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, var(--soft-lavender) 100%);
+  border: 1.5px dashed var(--border-lavender-strong);
+  gap: 6px;
+}
+
+.dash-journal-privacy-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+}
+
+.dash-journal-privacy-bunny {
+  width: 88px;
+  height: 88px;
+  max-width: 100%;
+}
+
+.dash-journal-privacy-title {
+  font-family: var(--font-heading);
+  font-size: 1.08rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.dash-journal-privacy-text {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+.dash-journal-privacy-subtext {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 .dash-journal-list {
   display: flex;
   flex-direction: column;
@@ -416,5 +500,14 @@
 
   .seven-day-strip {
     gap: 5px;
+  }
+
+  .dash-journal-privacy-state {
+    padding: 22px 16px;
+  }
+
+  .dash-journal-privacy-bunny {
+    width: 74px;
+    height: 74px;
   }
 }

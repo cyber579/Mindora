@@ -4,8 +4,159 @@
    welcome greeting and 5 main dashboard cards.
    ========================================================================== */
 
+const JOURNAL_PRIVACY_STORAGE_KEY = "mindora_journal_privacy_hidden";
 let dashboardGreetingIntervalId = null;
 let dashboardVisibilityListenerBound = false;
+let journalPrivacyFallbackHidden = false;
+let cachedDashboardRecentJournals = [];
+
+/**
+ * Returns whether Dashboard journal previews are currently hidden in this tab session.
+ */
+function getDashboardJournalPrivacyHidden() {
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      return window.sessionStorage.getItem(JOURNAL_PRIVACY_STORAGE_KEY) === "true";
+    }
+  } catch (error) {
+    return journalPrivacyFallbackHidden;
+  }
+
+  return journalPrivacyFallbackHidden;
+}
+
+/**
+ * Stores the Dashboard journal privacy preference for the current tab session.
+ */
+function setDashboardJournalPrivacyHidden(hidden) {
+  journalPrivacyFallbackHidden = Boolean(hidden);
+
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      window.sessionStorage.setItem(
+        JOURNAL_PRIVACY_STORAGE_KEY,
+        journalPrivacyFallbackHidden ? "true" : "false"
+      );
+    }
+  } catch (error) {
+    // Fallback flag already updated when sessionStorage is unavailable.
+  }
+}
+
+/**
+ * Returns an inline accessible SVG icon for the Dashboard journal Eye Toggle.
+ */
+function getJournalPrivacyEyeIconSvg(isHidden) {
+  if (isHidden) {
+    return `
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M17.94 17.94A10.94 10.94 0 0 1 12 20C7 20 2.73 16.11 1 12c.74-1.76 1.85-3.36 3.22-4.69"/>
+        <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c5 0 9.27 3.89 11 8a11.05 11.05 0 0 1-2.16 3.19"/>
+        <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/>
+        <line x1="2" y1="2" x2="22" y2="22"/>
+      </svg>
+    `;
+  }
+
+  return `
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+      <circle cx="12" cy="12" r="3"/>
+    </svg>
+  `;
+}
+
+/**
+ * Renders either the playful privacy shield or recent journal previews inside #dashJournalBody.
+ */
+function renderDashboardJournalBody(recentJournals) {
+  const bodyEl = document.getElementById("dashJournalBody");
+  if (!bodyEl) return;
+
+  if (getDashboardJournalPrivacyHidden()) {
+    bodyEl.innerHTML = `
+      <div class="dash-journal-privacy-state" role="status">
+        <div class="dash-journal-privacy-icon" aria-hidden="true">${getNoPeekingBunnyStickerSvg("dash-journal-privacy-bunny")}</div>
+        <h3 class="dash-journal-privacy-title">Oops... No Peeking!</h3>
+        <p class="dash-journal-privacy-text">Your little thoughts are taking a private moment.</p>
+        <p class="dash-journal-privacy-subtext">Your journal entries are hidden from view.</p>
+      </div>
+    `;
+    return;
+  }
+
+  bodyEl.innerHTML =
+    recentJournals.length > 0
+      ? `
+        <div class="dash-journal-list">
+          ${recentJournals
+            .map(
+              (entry) => `
+                <button
+                  type="button"
+                  class="dash-journal-item"
+                  data-navigate="journal-editor"
+                  data-journal-id="${escapeHtml(entry.id)}"
+                >
+                  <div class="dash-journal-item-top">
+                    <span class="dash-journal-item-title">${escapeHtml(entry.title)}</span>
+                    <span class="dash-journal-item-date">${escapeHtml(entry.created_at ? formatTimestampShort(entry.created_at) : formatShortDate(entry.date))}</span>
+                  </div>
+                  <p class="dash-journal-item-excerpt">${escapeHtml(entry.content)}</p>
+                </button>
+              `
+            )
+            .join("")}
+        </div>
+      `
+      : `
+        <div class="empty-state" style="padding: 22px 16px;">
+          <p class="empty-state-text" style="margin-bottom: 0;">
+            Your journal pages are blank and ready whenever thoughts come up.
+          </p>
+        </div>
+      `;
+}
+
+/**
+ * Synchronizes the Eye Toggle button attributes and icon to match privacy state.
+ */
+function syncJournalPrivacyToggleButton(isHidden) {
+  const toggleBtn = document.getElementById("journalPrivacyToggleBtn");
+  if (!toggleBtn) return;
+
+  const label = isHidden ? "Show journal previews" : "Hide journal previews";
+  toggleBtn.setAttribute("aria-pressed", isHidden ? "true" : "false");
+  toggleBtn.setAttribute("aria-label", label);
+  toggleBtn.setAttribute("title", label);
+  toggleBtn.classList.toggle("journal-privacy-toggle-btn--hidden", isHidden);
+  toggleBtn.innerHTML = getJournalPrivacyEyeIconSvg(isHidden);
+}
+
+/**
+ * Toggles Dashboard journal preview privacy immediately using in-memory journals.
+ */
+function toggleDashboardJournalPrivacy() {
+  const nextHidden = !getDashboardJournalPrivacyHidden();
+  setDashboardJournalPrivacyHidden(nextHidden);
+  syncJournalPrivacyToggleButton(nextHidden);
+  renderDashboardJournalBody(cachedDashboardRecentJournals);
+}
+
+/**
+ * Clears cached Dashboard journals and session privacy state when signing out.
+ */
+function resetDashboardTransientState() {
+  cachedDashboardRecentJournals = [];
+  journalPrivacyFallbackHidden = false;
+  try {
+    if (typeof window !== "undefined" && window.sessionStorage) {
+      window.sessionStorage.removeItem(JOURNAL_PRIVACY_STORAGE_KEY);
+    }
+  } catch (error) {
+    // Fallback flag already reset when sessionStorage is unavailable.
+  }
+}
 
 /**
  * Refreshes the dashboard greeting text and today's date pill in place when
@@ -116,6 +267,8 @@ async function renderDashboardPage() {
     const todayCheckin = userCheckins.find((entry) => entry.date === todayKey) || null;
     const userJournals = journalsData.journals || [];
     const recentJournals = userJournals.slice(0, 3);
+    cachedDashboardRecentJournals = recentJournals;
+    const isJournalHidden = getDashboardJournalPrivacyHidden();
     const sevenDayStrip = getSevenDayMoodStrip(userCheckins, todayKey);
     const checkedDaysCount = sevenDayStrip.filter((day) => day.moodInfo !== null).length;
 
@@ -147,41 +300,9 @@ async function renderDashboardPage() {
               <p class="today-mood-note">Take a quiet moment to notice how you feel.</p>
             </div>
           </div>
-          <button type="button" class="btn btn-primary" data-navigate="mood">
+        <button type="button" class="btn btn-primary" data-navigate="mood">
             Start Mood Check-in
           </button>
-        `;
-
-    const journalPreviewHtml =
-      recentJournals.length > 0
-        ? `
-          <div class="dash-journal-list">
-            ${recentJournals
-              .map(
-                (entry) => `
-                  <button
-                    type="button"
-                    class="dash-journal-item"
-                    data-navigate="journal-editor"
-                    data-journal-id="${escapeHtml(entry.id)}"
-                  >
-                    <div class="dash-journal-item-top">
-                      <span class="dash-journal-item-title">${escapeHtml(entry.title)}</span>
-                      <span class="dash-journal-item-date">${escapeHtml(entry.created_at ? formatTimestampShort(entry.created_at) : formatShortDate(entry.date))}</span>
-                    </div>
-                    <p class="dash-journal-item-excerpt">${escapeHtml(entry.content)}</p>
-                  </button>
-                `
-              )
-              .join("")}
-          </div>
-        `
-        : `
-          <div class="empty-state" style="padding: 22px 16px;">
-            <p class="empty-state-text" style="margin-bottom: 0;">
-              Your journal pages are blank and ready whenever thoughts come up.
-            </p>
-          </div>
         `;
 
     container.innerHTML = `
@@ -252,14 +373,26 @@ async function renderDashboardPage() {
         <article class="card dash-card dash-card--journal">
           <div class="dash-card-header">
             <div>
-              <h2 class="dash-card-title">My Journal</h2>
+              <div class="dash-journal-title-row">
+                <h2 class="dash-card-title">My Journal</h2>
+                <button
+                  type="button"
+                  id="journalPrivacyToggleBtn"
+                  class="journal-privacy-toggle-btn ${isJournalHidden ? "journal-privacy-toggle-btn--hidden" : ""}"
+                  aria-pressed="${isJournalHidden ? "true" : "false"}"
+                  aria-label="${isJournalHidden ? "Show journal previews" : "Hide journal previews"}"
+                  title="${isJournalHidden ? "Show journal previews" : "Hide journal previews"}"
+                >
+                  ${getJournalPrivacyEyeIconSvg(isJournalHidden)}
+                </button>
+              </div>
               <p class="overview-summary-line">${userJournals.length} saved ${userJournals.length === 1 ? "entry" : "entries"}</p>
             </div>
             <button type="button" class="btn btn-soft" data-navigate="journal-editor">
               + Write a New Journal
             </button>
           </div>
-          ${journalPreviewHtml}
+          <div id="dashJournalBody"></div>
           <div>
             <button type="button" class="text-link-btn text-link-btn--strong" data-navigate="journal">
               Open all journal entries &rarr;
@@ -326,6 +459,11 @@ async function renderDashboardPage() {
         </article>
       </div>
     `;
+
+    renderDashboardJournalBody(recentJournals);
+    document
+      .getElementById("journalPrivacyToggleBtn")
+      ?.addEventListener("click", toggleDashboardJournalPrivacy);
 
     startDashboardGreetingRefresh();
   } catch (error) {

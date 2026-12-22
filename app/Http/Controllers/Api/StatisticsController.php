@@ -13,6 +13,7 @@ use Illuminate\Support\Str;
 class StatisticsController extends Controller
 {
     private const MOOD_SCORES = [
+        'angry' => 1,
         'sad' => 1,
         'tired' => 2,
         'neutral' => 3,
@@ -49,6 +50,7 @@ class StatisticsController extends Controller
             'neutral' => 0,
             'tired' => 0,
             'sad' => 0,
+            'angry' => 0,
         ];
 
         $trend = [];

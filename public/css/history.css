@@ -141,6 +141,10 @@
   background-color: var(--soft-lavender);
 }
 
+.calendar-day--angry {
+  background-color: #ffe6de;
+}
+
 .calendar-day.is-selected {
   border: 2px solid var(--primary-lavender-deep);
   box-shadow: 0 8px 18px rgba(185, 154, 239, 0.3), 0 0 0 3px rgba(185, 154, 239, 0.22);
@@ -278,6 +282,10 @@
 
 .timeline-mood-badge--sad {
   background-color: var(--soft-lavender);
+}
+
+.timeline-mood-badge--angry {
+  background-color: #ffe6de;
 }
 
 .timeline-content {

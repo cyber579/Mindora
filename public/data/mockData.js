@@ -48,5 +48,13 @@ const MOOD_CATEGORIES = {
     description: "Heavy, tender, or needing extra kindness right now.",
     chartColor: "rgba(237, 229, 255, 0.96)",
     chartBorder: "#B99AEF"
+  },
+  angry: {
+    key: "angry",
+    label: "Angry",
+    emoji: "😠",
+    description: "Feeling angry, frustrated, irritated, or overwhelmed.",
+    chartColor: "rgba(255, 224, 214, 0.96)",
+    chartBorder: "#E08B78"
   }
 };

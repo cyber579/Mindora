@@ -140,9 +140,7 @@ class MoodController extends Controller
             ], 409);
         }
 
-        $motivationalMessage = MotivationalMessage::where('mood_id', $mood->mood_id)
-            ->inRandomOrder()
-            ->first();
+        $motivationalMessage = $this->selectMotivationalMessage($userId, $mood->mood_id);
 
         if (! $motivationalMessage) {
             return response()->json([
@@ -195,5 +193,65 @@ class MoodController extends Controller
         return response()->json([
             'message' => 'Mood check-in deleted.',
         ]);
+    }
+
+    /**
+     * Select an eligible motivational message for the mood while avoiding
+     * repeating messages shown in the user's most recent 5 check-ins.
+     */
+    private function selectMotivationalMessage(string $userId, int $moodId): ?MotivationalMessage
+    {
+        $eligibleMessages = MotivationalMessage::where('mood_id', $moodId)
+            ->orderBy('message_id')
+            ->get();
+
+        if ($eligibleMessages->isEmpty()) {
+            return null;
+        }
+
+        if ($eligibleMessages->count() === 1) {
+            return $eligibleMessages->first();
+        }
+
+        try {
+            $recentMessageIds = MoodCheckin::where('user_id', $userId)
+                ->orderByDesc('checkin_date')
+                ->orderByDesc('created_at')
+                ->limit(5)
+                ->pluck('message_id')
+                ->all();
+
+            $freshMessages = $eligibleMessages->reject(
+                fn (MotivationalMessage $message) => in_array($message->message_id, $recentMessageIds, true)
+            );
+
+            if ($freshMessages->isNotEmpty()) {
+                return $freshMessages->random();
+            }
+
+            // All eligible messages appeared in the recent window: pick the least
+            // recently shown message for this specific user.
+            $eligibleIds = $eligibleMessages->pluck('message_id')->all();
+            $historyOrder = MoodCheckin::where('user_id', $userId)
+                ->whereIn('message_id', $eligibleIds)
+                ->orderByDesc('checkin_date')
+                ->orderByDesc('created_at')
+                ->pluck('message_id')
+                ->all();
+
+            $lastSeenRank = [];
+            foreach ($historyOrder as $index => $messageId) {
+                if (! array_key_exists($messageId, $lastSeenRank)) {
+                    $lastSeenRank[$messageId] = $index;
+                }
+            }
+
+            return $eligibleMessages
+                ->sortByDesc(fn (MotivationalMessage $message) => $lastSeenRank[$message->message_id] ?? PHP_INT_MAX)
+                ->first();
+        } catch (\Throwable) {
+            // Never block a valid mood check-in if anti-repetition lookup fails.
+            return $eligibleMessages->first();
+        }
     }
 }
