@@ -7,6 +7,7 @@ use App\Http\Controllers\Api\MoodController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\StatisticsController;
 use App\Http\Controllers\Auth\GoogleAuthController;
+use App\Http\Middleware\ResolveUserTimezone;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -23,7 +24,7 @@ Route::get('/reset-password/{token}', [AuthController::class, 'showResetPassword
 Route::post('/reset-password', [AuthController::class, 'resetPassword'])
     ->name('password.update');
 
-Route::prefix('api')->group(function () {
+Route::prefix('api')->middleware(ResolveUserTimezone::class)->group(function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::post('/login', [AuthController::class, 'login']);
     Route::post('/logout', [AuthController::class, 'logout']);

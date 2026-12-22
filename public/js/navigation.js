@@ -90,6 +90,10 @@ function updateActiveNavigationItems(activeKey) {
  * Calls the dedicated render function for each authenticated page.
  */
 function renderPageContent(pageName, options = {}) {
+  if (pageName !== "dashboard" && typeof stopDashboardGreetingRefresh === "function") {
+    stopDashboardGreetingRefresh();
+  }
+
   switch (pageName) {
     case "dashboard":
       renderDashboardPage();

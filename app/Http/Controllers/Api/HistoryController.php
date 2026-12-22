@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MoodCheckin;
+use App\Support\UserTimezone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
@@ -32,7 +33,7 @@ class HistoryController extends Controller
         return response()->json([
             'history' => $entries,
             'total' => $entries->count(),
-            'today_date' => now()->toDateString(),
+            'today_date' => UserTimezone::todayDate($request),
         ]);
     }
 }

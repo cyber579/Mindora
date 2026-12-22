@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\UserTimezone;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -21,9 +22,10 @@ class ProfileController extends Controller
     {
         /** @var User $user */
         $user = $request->user();
+        $timezone = UserTimezone::resolve($request);
 
         return response()->json([
-            'profile' => $user->toFrontendArray((bool) $request->session()->get('mindora_is_returning', true)),
+            'profile' => $user->toFrontendArray((bool) $request->session()->get('mindora_is_returning', true), $timezone),
             'counts' => [
                 'mood_checkins' => $user->moodCheckins()->count(),
                 'journals' => $user->journals()->count(),
@@ -117,9 +119,11 @@ class ProfileController extends Controller
             }
         }
 
+        $timezone = UserTimezone::resolve($request);
+
         return response()->json([
             'message' => 'Profile details updated.',
-            'profile' => $user->fresh()->toFrontendArray((bool) $request->session()->get('mindora_is_returning', true)),
+            'profile' => $user->fresh()->toFrontendArray((bool) $request->session()->get('mindora_is_returning', true), $timezone),
         ]);
     }
 }

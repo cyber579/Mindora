@@ -4,9 +4,18 @@
    renders the interactive monthly calendar, date filter, and timeline.
    ========================================================================== */
 
-let historyViewYear = new Date().getFullYear();
-let historyViewMonth = new Date().getMonth();
+let historyViewYear = null;
+let historyViewMonth = null;
 let historySelectedDate = "";
+
+/**
+ * Resets the history calendar view to the current month/year in the user's timezone.
+ */
+function resetHistoryViewToToday(todayKey = getTodayDateKey()) {
+  const parsed = parseDateKey(todayKey);
+  historyViewYear = parsed.getFullYear();
+  historyViewMonth = parsed.getMonth();
+}
 
 /**
  * Fetches mood check-in history from Laravel and renders #page-history.
@@ -26,6 +35,13 @@ async function renderHistoryPage() {
     if (!getCurrentUser()) return;
 
     const userCheckins = data.history || [];
+    const activeTodayKey = getTodayDateKey() || data.today_date;
+    if (data.today_date) {
+      serverTodayDateKey = data.today_date;
+    }
+    if (historyViewYear === null || historyViewMonth === null) {
+      resetHistoryViewToToday(activeTodayKey);
+    }
 
     container.innerHTML = `
       <div class="page-header">

@@ -32,7 +32,7 @@ test('user can create one mood check-in per day and duplicate daily check-in is 
     $first->assertCreated()
         ->assertJsonPath('checkin.mood', 'tired')
         ->assertJsonPath('checkin.mood_name', 'Tired')
-        ->assertJsonPath('checkin.date', now()->toDateString());
+        ->assertJsonPath('checkin.date', now('Asia/Jakarta')->toDateString());
 
     expect($first->json('checkin.motivationalMessage'))->not->toBeEmpty();
 

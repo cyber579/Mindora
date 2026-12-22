@@ -4,8 +4,67 @@
    welcome greeting and 5 main dashboard cards.
    ========================================================================== */
 
+let dashboardGreetingIntervalId = null;
+let dashboardVisibilityListenerBound = false;
+
 /**
- * Builds the last 7 calendar days relative to the server's todayDateKey.
+ * Refreshes the dashboard greeting text and today's date pill in place when
+ * time crosses a greeting or midnight boundary without re-rendering the page.
+ */
+function syncDashboardGreetingAndDate() {
+  const dashboardSection = document.getElementById("page-dashboard");
+  const currentUser = getCurrentUser();
+  if (!dashboardSection || !dashboardSection.classList.contains("is-active") || !currentUser) {
+    return;
+  }
+
+  const greetingTextEl = document.getElementById("dashboardGreetingText");
+  if (greetingTextEl) {
+    const nextGreeting = getTimeGreeting();
+    if (greetingTextEl.textContent !== nextGreeting) {
+      greetingTextEl.textContent = nextGreeting;
+    }
+  }
+
+  const dateTextEl = document.getElementById("dashboardDateText");
+  if (dateTextEl) {
+    const nextDateLabel = formatLongDate(getTodayDateKey());
+    if (dateTextEl.textContent !== nextDateLabel) {
+      dateTextEl.textContent = nextDateLabel;
+    }
+  }
+}
+
+/**
+ * Starts the 60-second greeting refresh timer and binds a single visibility listener.
+ */
+function startDashboardGreetingRefresh() {
+  if (dashboardGreetingIntervalId === null) {
+    dashboardGreetingIntervalId = setInterval(syncDashboardGreetingAndDate, 60000);
+  }
+
+  if (!dashboardVisibilityListenerBound) {
+    dashboardVisibilityListenerBound = true;
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) {
+        syncDashboardGreetingAndDate();
+      }
+    });
+  }
+}
+
+/**
+ * Clears the dashboard greeting refresh interval when leaving Dashboard or signing out.
+ */
+function stopDashboardGreetingRefresh() {
+  if (dashboardGreetingIntervalId !== null) {
+    clearInterval(dashboardGreetingIntervalId);
+    dashboardGreetingIntervalId = null;
+  }
+}
+
+/**
+ * Builds the last 7 calendar days relative to the user's todayDateKey.
  */
 function getSevenDayMoodStrip(userCheckins, todayKey) {
   const days = [];
@@ -50,8 +109,8 @@ async function renderDashboardPage() {
 
     if (!getCurrentUser()) return;
 
-    const todayKey = checkinsData.today_date || getTodayDateKey();
-    serverTodayDateKey = todayKey;
+    const todayKey = getTodayDateKey() || checkinsData.today_date;
+    serverTodayDateKey = checkinsData.today_date || todayKey;
 
     const userCheckins = checkinsData.checkins || [];
     const todayCheckin = userCheckins.find((entry) => entry.date === todayKey) || null;
@@ -108,7 +167,7 @@ async function renderDashboardPage() {
                   >
                     <div class="dash-journal-item-top">
                       <span class="dash-journal-item-title">${escapeHtml(entry.title)}</span>
-                      <span class="dash-journal-item-date">${escapeHtml(formatShortDate(entry.date))}</span>
+                      <span class="dash-journal-item-date">${escapeHtml(entry.created_at ? formatTimestampShort(entry.created_at) : formatShortDate(entry.date))}</span>
                     </div>
                     <p class="dash-journal-item-excerpt">${escapeHtml(entry.content)}</p>
                   </button>
@@ -135,12 +194,12 @@ async function renderDashboardPage() {
             <div class="dashboard-date-row">
               <div class="dashboard-date-pill">
                 <span aria-hidden="true">☁️</span>
-                <span>${escapeHtml(formatLongDate(todayKey))}</span>
+                <span id="dashboardDateText">${escapeHtml(formatLongDate(todayKey))}</span>
               </div>
               <span class="handwritten-tag" aria-hidden="true">my cozy space ♡</span>
             </div>
             <h1 id="dashboardGreeting" class="dashboard-greeting">
-              ${getTimeGreeting()}, ${welcomePhrase}, ${firstName}!
+              <span id="dashboardGreetingText">${getTimeGreeting()}</span>, ${welcomePhrase}, ${firstName}!
             </h1>
             <p class="dashboard-intro">
               Every day is a new opportunity to understand yourself. How are you feeling today?
@@ -267,6 +326,8 @@ async function renderDashboardPage() {
         </article>
       </div>
     `;
+
+    startDashboardGreetingRefresh();
   } catch (error) {
     if (error.status === 401) return;
     container.innerHTML = `

@@ -54,6 +54,12 @@ function resetTransientViewState() {
   journalSearchQuery = "";
   journalDateFilter = "";
   historySelectedDate = "";
+  if (typeof resetHistoryViewToToday === "function") {
+    resetHistoryViewToToday();
+  }
+  if (typeof stopDashboardGreetingRefresh === "function") {
+    stopDashboardGreetingRefresh();
+  }
   selectedStatsPeriodDays = 30;
   isProfileEditing = false;
   draftProfileAvatar = null;

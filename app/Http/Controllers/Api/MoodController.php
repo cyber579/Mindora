@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Mood;
 use App\Models\MoodCheckin;
 use App\Models\MotivationalMessage;
+use App\Support\UserTimezone;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -73,7 +74,7 @@ class MoodController extends Controller
 
         return response()->json([
             'checkins' => $checkins,
-            'today_date' => now()->toDateString(),
+            'today_date' => UserTimezone::todayDate($request),
         ]);
     }
 
@@ -82,7 +83,7 @@ class MoodController extends Controller
      */
     public function today(Request $request): JsonResponse
     {
-        $todayDate = now()->toDateString();
+        $todayDate = UserTimezone::todayDate($request);
 
         $checkin = MoodCheckin::with(['mood', 'motivationalMessage'])
             ->where('user_id', $request->user()->user_id)
@@ -125,7 +126,7 @@ class MoodController extends Controller
         }
 
         $userId = $request->user()->user_id;
-        $todayDate = now()->toDateString();
+        $todayDate = UserTimezone::todayDate($request);
 
         $existingToday = MoodCheckin::with(['mood', 'motivationalMessage'])
             ->where('user_id', $userId)

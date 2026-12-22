@@ -4,6 +4,84 @@
    date formatting, HTML safety, modals, and toasts.
    ========================================================================== */
 
+const FALLBACK_TIMEZONE = "Asia/Jakarta";
+
+/**
+ * Validates whether a string is a recognized IANA timezone identifier.
+ */
+function isValidIanaTimeZone(timeZone) {
+  if (typeof timeZone !== "string" || !timeZone.trim()) return false;
+  try {
+    Intl.DateTimeFormat(undefined, { timeZone: timeZone.trim() });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Detects the browser's IANA timezone, falling back safely to Asia/Jakarta.
+ */
+function getUserTimeZone() {
+  try {
+    const detected = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (isValidIanaTimeZone(detected)) {
+      return detected.trim();
+    }
+  } catch {
+    // Fall through to the configured fallback timezone.
+  }
+  return FALLBACK_TIMEZONE;
+}
+
+/**
+ * Extracts calendar and clock parts for an instant in the specified IANA timezone.
+ */
+function getTimeZoneDateParts(dateInput = new Date(), timeZone = getUserTimeZone()) {
+  const safeZone = isValidIanaTimeZone(timeZone) ? timeZone : FALLBACK_TIMEZONE;
+  const dateObj = dateInput instanceof Date ? dateInput : new Date(dateInput);
+
+  try {
+    const parts = new Intl.DateTimeFormat("en-CA", {
+      timeZone: safeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    }).formatToParts(dateObj);
+
+    const values = {};
+    parts.forEach((part) => {
+      if (part.type !== "literal") {
+        values[part.type] = part.value;
+      }
+    });
+
+    return {
+      year: Number(values.year),
+      month: Number(values.month),
+      day: Number(values.day),
+      hour: Number(values.hour) % 24,
+      minute: Number(values.minute),
+      second: Number(values.second),
+      dateKey: `${values.year}-${values.month}-${values.day}`
+    };
+  } catch {
+    return {
+      year: dateObj.getFullYear(),
+      month: dateObj.getMonth() + 1,
+      day: dateObj.getDate(),
+      hour: dateObj.getHours(),
+      minute: dateObj.getMinutes(),
+      second: dateObj.getSeconds(),
+      dateKey: toDateKey(dateObj)
+    };
+  }
+}
+
 /**
  * Reads the Laravel CSRF token from the Blade <meta name="csrf-token"> tag.
  */
@@ -50,6 +128,7 @@ async function apiRequest(url, options = {}) {
   const headers = {
     Accept: "application/json",
     "X-Requested-With": "XMLHttpRequest",
+    "X-Timezone": getUserTimeZone(),
     ...(options.headers || {})
   };
 
@@ -152,9 +231,13 @@ function toDateKey(dateObj) {
 }
 
 /**
- * Returns today's date in YYYY-MM-DD format, preferring the server's configured timezone date.
+ * Returns today's date in YYYY-MM-DD format in the user's resolved timezone.
  */
-function getTodayDateKey() {
+function getTodayDateKey(timeZone = getUserTimeZone()) {
+  const { dateKey } = getTimeZoneDateParts(new Date(), timeZone);
+  if (dateKey) {
+    return dateKey;
+  }
   if (typeof serverTodayDateKey === "string" && serverTodayDateKey) {
     return serverTodayDateKey;
   }
@@ -170,9 +253,51 @@ function parseDateKey(dateKey) {
 }
 
 /**
- * Formats YYYY-MM-DD into a warm readable date, e.g. "Wednesday, Dec 2, 2026".
+ * Formats an ISO 8601 UTC timestamp in the user's resolved IANA timezone.
  */
-function formatLongDate(dateKey) {
+function formatTimestampLong(timestamp, timeZone = getUserTimeZone()) {
+  if (!timestamp) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(timestamp).trim())) {
+    return formatLongDate(String(timestamp).trim());
+  }
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  const safeZone = isValidIanaTimeZone(timeZone) ? timeZone : FALLBACK_TIMEZONE;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: safeZone,
+    weekday: "long",
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  }).format(date);
+}
+
+/**
+ * Formats an ISO 8601 UTC timestamp as a compact date in the user's timezone.
+ */
+function formatTimestampShort(timestamp, timeZone = getUserTimeZone()) {
+  if (!timestamp) return "";
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(timestamp).trim())) {
+    return formatShortDate(String(timestamp).trim());
+  }
+  const date = timestamp instanceof Date ? timestamp : new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
+  const safeZone = isValidIanaTimeZone(timeZone) ? timeZone : FALLBACK_TIMEZONE;
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: safeZone,
+    month: "short",
+    day: "numeric",
+    year: "numeric"
+  }).format(date);
+}
+
+/**
+ * Formats YYYY-MM-DD (or ISO timestamp) into a warm readable date, e.g. "Wednesday, Dec 2, 2026".
+ */
+function formatLongDate(dateKey, timeZone = getUserTimeZone()) {
+  if (typeof dateKey === "string" && dateKey.includes("T")) {
+    return formatTimestampLong(dateKey, timeZone);
+  }
   const date = parseDateKey(dateKey);
   return date.toLocaleDateString("en-US", {
     weekday: "long",
@@ -183,9 +308,12 @@ function formatLongDate(dateKey) {
 }
 
 /**
- * Formats YYYY-MM-DD into a compact date, e.g. "Dec 2, 2026".
+ * Formats YYYY-MM-DD (or ISO timestamp) into a compact date, e.g. "Dec 2, 2026".
  */
-function formatShortDate(dateKey) {
+function formatShortDate(dateKey, timeZone = getUserTimeZone()) {
+  if (typeof dateKey === "string" && dateKey.includes("T")) {
+    return formatTimestampShort(dateKey, timeZone);
+  }
   const date = parseDateKey(dateKey);
   return date.toLocaleDateString("en-US", {
     month: "short",
@@ -195,13 +323,16 @@ function formatShortDate(dateKey) {
 }
 
 /**
- * Returns a gentle time-appropriate greeting.
+ * Returns a gentle time-appropriate greeting in the user's resolved timezone:
+ * 05:00-11:59 Good morning, 12:00-16:59 Good afternoon,
+ * 17:00-20:59 Good evening, 21:00-04:59 Good night.
  */
-function getTimeGreeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
+function getTimeGreeting(dateInput = new Date(), timeZone = getUserTimeZone()) {
+  const { hour } = getTimeZoneDateParts(dateInput, timeZone);
+  if (hour >= 5 && hour < 12) return "Good morning";
+  if (hour >= 12 && hour < 17) return "Good afternoon";
+  if (hour >= 17 && hour < 21) return "Good evening";
+  return "Good night";
 }
 
 /**

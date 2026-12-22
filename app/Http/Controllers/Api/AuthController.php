@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\UserTimezone;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -46,11 +47,12 @@ class AuthController extends Controller
         Auth::login($user, true);
         $request->session()->regenerate();
         $request->session()->put('mindora_is_returning', false);
+        $timezone = UserTimezone::resolve($request);
 
         return response()->json([
             'message' => 'Your Mindora space is ready.',
-            'user' => $user->toFrontendArray(false),
-            'today_date' => now()->toDateString(),
+            'user' => $user->toFrontendArray(false, $timezone),
+            'today_date' => UserTimezone::todayDate($request),
             'csrf_token' => csrf_token(),
         ], 201);
     }
@@ -98,11 +100,12 @@ class AuthController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
+        $timezone = UserTimezone::resolve($request);
 
         return response()->json([
             'message' => 'Signed in successfully.',
-            'user' => $user->toFrontendArray(true),
-            'today_date' => now()->toDateString(),
+            'user' => $user->toFrontendArray(true, $timezone),
+            'today_date' => UserTimezone::todayDate($request),
             'csrf_token' => csrf_token(),
         ]);
     }
@@ -131,10 +134,11 @@ class AuthController extends Controller
         /** @var User $user */
         $user = $request->user();
         $isReturning = (bool) $request->session()->get('mindora_is_returning', true);
+        $timezone = UserTimezone::resolve($request);
 
         return response()->json([
-            'user' => $user->toFrontendArray($isReturning),
-            'today_date' => now()->toDateString(),
+            'user' => $user->toFrontendArray($isReturning, $timezone),
+            'today_date' => UserTimezone::todayDate($request),
         ]);
     }
 

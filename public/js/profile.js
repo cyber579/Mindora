@@ -82,8 +82,8 @@ function renderProfilePageView(container, currentUser, counts) {
     : `<div class="profile-detail-value profile-bio-empty">No bio yet. Click Edit Profile to write a short sentence about yourself.</div>`;
 
   const memberSinceText = currentUser.created_at
-    ? formatLongDate(currentUser.created_at)
-    : "Member";
+    ? formatTimestampLong(currentUser.created_at)
+    : (currentUser.created_date ? formatLongDate(currentUser.created_date) : "Member");
 
   container.innerHTML = `
     <div class="page-header">

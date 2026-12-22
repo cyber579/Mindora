@@ -4,6 +4,8 @@ namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
 use App\Models\MoodCheckin;
+use App\Support\UserTimezone;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -29,8 +31,9 @@ class StatisticsController extends Controller
         ]);
 
         $periodDays = (int) ($validated['period'] ?? 30);
-        $todayDate = now()->toDateString();
-        $cutoffDate = now()->subDays($periodDays - 1)->toDateString();
+        $timezone = UserTimezone::resolve($request);
+        $todayDate = UserTimezone::todayDate($request);
+        $cutoffDate = CarbonImmutable::now($timezone)->subDays($periodDays - 1)->toDateString();
 
         $checkins = MoodCheckin::with('mood')
             ->where('user_id', $request->user()->user_id)

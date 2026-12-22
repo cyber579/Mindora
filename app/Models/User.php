@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\UserTimezone;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -60,8 +61,10 @@ class User extends Authenticatable
     /**
      * Serializes safe public user and profile attributes for the Mindora frontend.
      */
-    public function toFrontendArray(bool $isReturningSession = true): array
-    {
+    public function toFrontendArray(
+        bool $isReturningSession = true,
+        string $timezone = UserTimezone::FALLBACK
+    ): array {
         $avatarType = $this->avatar_type ?: 'initials';
         $photoUrl = $this->profile_photo_path
             ? Storage::disk('public')->url($this->profile_photo_path)
@@ -84,7 +87,8 @@ class User extends Authenticatable
             'avatar_bg' => $this->avatar_bg ?? '',
             'profile_photo_path' => $this->profile_photo_path,
             'profile_photo_url' => $photoUrl,
-            'created_at' => $this->created_at?->toDateString(),
+            'created_at' => $this->created_at?->toISOString(),
+            'created_date' => UserTimezone::formatDateInTimezone($this->created_at, $timezone),
             'is_returning' => $isReturningSession,
         ];
     }

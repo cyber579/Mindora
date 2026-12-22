@@ -164,7 +164,7 @@ async function loadAndRenderJournalCards() {
             (entry) => `
               <article class="journal-card">
                 <div>
-                  <span class="journal-card-date">🗓️ ${escapeHtml(formatShortDate(entry.date))}</span>
+                  <span class="journal-card-date">🗓️ ${escapeHtml(entry.created_at ? formatTimestampShort(entry.created_at) : formatShortDate(entry.date))}</span>
                   <h2 class="journal-card-title">${escapeHtml(entry.title)}</h2>
                   <p class="journal-card-preview">${escapeHtml(entry.content)}</p>
                 </div>
@@ -247,7 +247,9 @@ async function renderJournalEditorPage(journalId = null) {
   }
 
   const isEditing = existingEntry !== null;
-  const displayDate = isEditing ? existingEntry.date : getTodayDateKey();
+  const displayDateLabel = isEditing
+    ? (existingEntry.created_at ? formatTimestampLong(existingEntry.created_at) : formatLongDate(existingEntry.date))
+    : formatLongDate(getTodayDateKey());
 
   container.innerHTML = `
     <div class="editor-shell">
@@ -265,7 +267,7 @@ async function renderJournalEditorPage(journalId = null) {
 
       <form id="journalEditorForm" class="editor-paper-card" novalidate>
         <div class="editor-meta-bar">
-          <span>🗓️ ${escapeHtml(formatLongDate(displayDate))}</span>
+          <span>🗓️ ${escapeHtml(displayDateLabel)}</span>
           <span id="editorWordCount" class="editor-word-pill">0 words</span>
         </div>
 
