@@ -194,6 +194,13 @@ function renderHistoryCalendar(userCheckins) {
     `);
   }
 
+  const legendHtml = getOrderedMoodCategories()
+    .map(
+      (mood) =>
+        `<span class="calendar-legend-item">${getMoodBunnySvg(mood.key, "bunny-mascot--xs")} ${escapeHtml(mood.label)}</span>`
+    )
+    .join("");
+
   calendarCard.innerHTML = `
     <div class="calendar-header">
       <button type="button" id="prevMonthBtn" class="calendar-nav-btn" aria-label="Previous month">&lsaquo;</button>
@@ -210,12 +217,7 @@ function renderHistoryCalendar(userCheckins) {
     </div>
 
     <div class="calendar-legend">
-      <span class="calendar-legend-item">${getMoodBunnySvg("happy", "bunny-mascot--xs")} Happy</span>
-      <span class="calendar-legend-item">${getMoodBunnySvg("good", "bunny-mascot--xs")} Good</span>
-      <span class="calendar-legend-item">${getMoodBunnySvg("neutral", "bunny-mascot--xs")} Neutral</span>
-      <span class="calendar-legend-item">${getMoodBunnySvg("tired", "bunny-mascot--xs")} Tired</span>
-      <span class="calendar-legend-item">${getMoodBunnySvg("sad", "bunny-mascot--xs")} Sad</span>
-      <span class="calendar-legend-item">${getMoodBunnySvg("angry", "bunny-mascot--xs")} Angry</span>
+      ${legendHtml}
     </div>
   `;
 

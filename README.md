@@ -136,7 +136,6 @@ Mindora/
 ├── .env.production.example         # Contoh konfigurasi environment untuk Docker production
 ├── .gitignore                      # Melindungi file rahasia & backup agar tidak ikut ter-commit ke Git
 ├── buka-mindora-production.bat     # Script Windows untuk langsung membuka https://mindora.allyspace.my.id
-├── start-mindora.bat               # Shortcut utama Windows (mengarahkan ke website production)
 ├── jalankan-mindora-dev.bat        # Script Windows untuk menyalakan Docker development di localhost:8080
 ├── cek-status-mindora-dev.bat      # Script Windows untuk memeriksa status container & koneksi dev lokal
 └── README.md                       # Dokumentasi lengkap proyek Mindora
@@ -215,11 +214,11 @@ Jika ingin menjalankan langkah demi langkah lewat **PowerShell**:
 ### 2. Membuka Website Production (`https://mindora.allyspace.my.id`)
 
 Untuk langsung membuka website online Mindora tanpa mengetik alamatnya secara manual:
-- Klik dua kali **`buka-mindora-production.bat`** (atau **`start-mindora.bat`**).
+- Klik dua kali **`buka-mindora-production.bat`**.
 - Atau buka langsung melalui browser: **`https://mindora.allyspace.my.id`**.
 
 > **PENTING — Jangan Tertukar dengan Database Lokal:**
-> Membuka `https://mindora.allyspace.my.id` melalui `buka-mindora-production.bat` atau `start-mindora.bat` berarti Anda mengakses **website production yang memakai database production di server**, **bukan** database development lokal di komputer Anda. Script pembuka production tersebut sama sekali tidak menjalankan, menghentikan, atau mengubah container Docker apa pun.
+> Membuka `https://mindora.allyspace.my.id` melalui `buka-mindora-production.bat` berarti Anda mengakses **website production yang memakai database production di server**, **bukan** database development lokal di komputer Anda. Script pembuka production tersebut sama sekali tidak menjalankan, menghentikan, atau mengubah container Docker apa pun.
 
 ---
 

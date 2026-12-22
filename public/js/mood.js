@@ -72,7 +72,7 @@ async function renderMoodPage(useCachedState = false) {
 }
 
 /**
- * Renders either the completed motivational view or the 5 interactive mood cards.
+ * Renders either the completed motivational view or the 6 interactive mood cards.
  */
 function renderMoodPageView(container, moodList, todayCheckin) {
   if (todayCheckin) {

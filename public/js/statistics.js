@@ -4,48 +4,18 @@
    exclusively from mood_checkins) and draws Doughnut, Bar, and Line charts.
    ========================================================================== */
 
-const MOOD_ID_KEY_MAP = {
-  1: "happy",
-  2: "good",
-  3: "neutral",
-  4: "tired",
-  5: "sad",
-  6: "angry"
-};
-
-const MOOD_CHART_POSITIONS = {
-  happy: 5,
-  good: 4,
-  neutral: 3,
-  tired: 2,
-  sad: 1,
-  angry: 0
-};
-
-const MOOD_TREND_ORDER = ["angry", "sad", "tired", "neutral", "good", "happy"];
-
 /**
- * Resolves the canonical mood key for a trend point using mood_id first, then mood name.
- */
-function resolveTrendMoodKey(entry) {
-  if (!entry) return "neutral";
-  if (entry.mood_id && MOOD_ID_KEY_MAP[entry.mood_id]) {
-    return MOOD_ID_KEY_MAP[entry.mood_id];
-  }
-  const key = typeof entry.mood === "string" ? entry.mood.toLowerCase() : "";
-  return MOOD_CATEGORIES[key] ? key : "neutral";
-}
-
-/**
- * Builds the categorical line-chart dataset configuration for Mood Trends Over Time.
+ * Builds the categorical line-chart dataset configuration for Mood Trends Over Time
+ * using Mindora's shared MOOD_CATEGORIES catalog.
  */
 function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nunito, system-ui, sans-serif", color: "#29204F" }, sharedTooltip = {}) {
   const safeEntries = Array.isArray(trendEntries) ? trendEntries : [];
+  const orderedMoods = getOrderedMoodCategories();
+  const maxPosition = orderedMoods.reduce((max, item) => Math.max(max, item.chartPosition), 0);
+  const moodByPosition = new Map(orderedMoods.map((item) => [item.chartPosition, item]));
+
   const trendLabels = safeEntries.map((entry) => formatShortDate(entry.date));
-  const trendValues = safeEntries.map((entry) => {
-    const moodKey = resolveTrendMoodKey(entry);
-    return MOOD_CHART_POSITIONS[moodKey];
-  });
+  const trendValues = safeEntries.map((entry) => resolveMoodCategory(entry).chartPosition);
 
   return {
     type: "line",
@@ -58,10 +28,7 @@ function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nu
           borderColor: "#9D7AE3",
           borderWidth: 2.5,
           backgroundColor: "rgba(237, 229, 255, 0.42)",
-          pointBackgroundColor: safeEntries.map((entry) => {
-            const moodKey = resolveTrendMoodKey(entry);
-            return (MOOD_CATEGORIES[moodKey] || MOOD_CATEGORIES.neutral).chartBorder;
-          }),
+          pointBackgroundColor: safeEntries.map((entry) => resolveMoodCategory(entry).chartBorder),
           pointBorderColor: "#FFFFFF",
           pointBorderWidth: 2.5,
           pointRadius: 5,
@@ -86,7 +53,7 @@ function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nu
             },
             label: (context) => {
               const entry = safeEntries[context.dataIndex];
-              const moodInfo = MOOD_CATEGORIES[resolveTrendMoodKey(entry)] || MOOD_CATEGORIES.neutral;
+              const moodInfo = resolveMoodCategory(entry);
               return ` ${moodInfo.label} ${moodInfo.emoji}`;
             }
           }
@@ -96,7 +63,7 @@ function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nu
         y: {
           type: "linear",
           min: 0,
-          max: 5,
+          max: maxPosition,
           border: { display: false },
           ticks: {
             stepSize: 1,
@@ -105,8 +72,7 @@ function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nu
             padding: 10,
             font: { family: sharedFont.family, size: 12, weight: "600" },
             callback: (value) => {
-              const moodKey = MOOD_TREND_ORDER[value];
-              const moodInfo = moodKey ? MOOD_CATEGORIES[moodKey] : null;
+              const moodInfo = moodByPosition.get(value);
               return moodInfo ? `${moodInfo.label} ${moodInfo.emoji}` : "";
             }
           },
@@ -320,12 +286,12 @@ function renderStatisticsCharts(stats) {
     return;
   }
 
-  const moodOrder = ["happy", "good", "neutral", "tired", "sad", "angry"];
-  const labels = moodOrder.map((key) => MOOD_CATEGORIES[key].label);
-  const values = moodOrder.map((key) => stats.counts[key] || 0);
+  const orderedMoods = getOrderedMoodCategories();
+  const labels = orderedMoods.map((mood) => mood.label);
+  const values = orderedMoods.map((mood) => stats.counts[mood.key] || 0);
   const totalValue = values.reduce((sum, count) => sum + count, 0);
-  const bgColors = moodOrder.map((key) => MOOD_CATEGORIES[key].chartColor);
-  const borderColors = moodOrder.map((key) => MOOD_CATEGORIES[key].chartBorder);
+  const bgColors = orderedMoods.map((mood) => mood.chartColor);
+  const borderColors = orderedMoods.map((mood) => mood.chartBorder);
 
   const sharedFont = {
     family: "Nunito, system-ui, sans-serif",
@@ -386,7 +352,7 @@ function renderStatisticsCharts(stats) {
               label: (context) => {
                 const count = context.raw || 0;
                 const pct = totalValue > 0 ? Math.round((count / totalValue) * 100) : 0;
-                const moodInfo = MOOD_CATEGORIES[moodOrder[context.dataIndex]];
+                const moodInfo = orderedMoods[context.dataIndex];
                 return ` ${moodInfo.emoji} ${moodInfo.label}: ${count} (${pct}%)`;
               }
             }
@@ -426,7 +392,7 @@ function renderStatisticsCharts(stats) {
             callbacks: {
               label: (context) => {
                 const count = context.raw || 0;
-                const moodInfo = MOOD_CATEGORIES[moodOrder[context.dataIndex]];
+                const moodInfo = orderedMoods[context.dataIndex];
                 return ` ${moodInfo.emoji} ${count} ${count === 1 ? "check-in" : "check-ins"}`;
               }
             }
