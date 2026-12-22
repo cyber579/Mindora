@@ -1,12 +1,12 @@
 /* ==========================================================================
    MINDORA — MOOD VISUAL CATALOG
-   Provides canonical labels, emojis, fallback descriptions, and Chart.js
-   colors for Mindora's five core mood categories. Motivational messages and
-   wellness scores are served by the Laravel + MySQL backend.
+   Provides canonical labels, emojis, descriptions, and Chart.js colors for
+   Mindora's six mood categories. Motivational messages and mood statistics
+   are served by the Laravel + MySQL backend.
    ========================================================================== */
 
 /**
- * Visual metadata for the five core mood categories supported by Mindora.
+ * Visual metadata for the six mood categories supported by Mindora.
  */
 const MOOD_CATEGORIES = {
   happy: {

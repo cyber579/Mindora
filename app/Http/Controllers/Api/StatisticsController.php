@@ -12,13 +12,26 @@ use Illuminate\Support\Str;
 
 class StatisticsController extends Controller
 {
-    private const MOOD_SCORES = [
-        'angry' => 1,
+    /**
+     * Discrete Y-axis category positions used solely for chart visualization across
+     * all six moods (not a psychological value judgement).
+     */
+    private const MOOD_CHART_POSITIONS = [
+        'angry' => 0,
         'sad' => 1,
         'tired' => 2,
         'neutral' => 3,
         'good' => 4,
         'happy' => 5,
+    ];
+
+    private const MOOD_ID_TO_KEY = [
+        1 => 'happy',
+        2 => 'good',
+        3 => 'neutral',
+        4 => 'tired',
+        5 => 'sad',
+        6 => 'angry',
     ];
 
     /**
@@ -57,17 +70,22 @@ class StatisticsController extends Controller
 
         foreach ($checkins as $checkin) {
             $moodName = $checkin->mood?->mood_name ?? 'Neutral';
-            $moodKey = Str::lower($moodName);
+            $moodKey = self::MOOD_ID_TO_KEY[(int) $checkin->mood_id] ?? Str::lower($moodName);
 
             if (array_key_exists($moodKey, $counts)) {
                 $counts[$moodKey] += 1;
             }
 
+            $categoryIndex = self::MOOD_CHART_POSITIONS[$moodKey] ?? 3;
+
             $trend[] = [
                 'date' => $checkin->checkin_date?->toDateString() ?? (string) $checkin->checkin_date,
+                'mood_id' => $checkin->mood_id,
                 'mood' => $moodKey,
                 'mood_name' => $moodName,
-                'score' => self::MOOD_SCORES[$moodKey] ?? 3,
+                'mood_emoji' => $checkin->mood?->mood_emoji,
+                'category_index' => $categoryIndex,
+                'score' => $categoryIndex,
             ];
         }
 
@@ -100,7 +118,8 @@ class StatisticsController extends Controller
             'positive_count' => $positiveCount,
             'positive_share' => $positiveShare,
             'trend' => $trend,
-            'scores' => self::MOOD_SCORES,
+            'category_positions' => self::MOOD_CHART_POSITIONS,
+            'scores' => self::MOOD_CHART_POSITIONS,
         ]);
     }
 }

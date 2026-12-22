@@ -70,9 +70,70 @@ test('user can submit an angry mood checkin and statistics count angry properly'
             ->getJson('/api/statistics?period=30')
             ->assertOk()
             ->assertJsonPath('counts.angry', 1)
+            ->assertJsonPath('counts.sad', 0)
             ->assertJsonPath('total_checkins', 1)
             ->assertJsonPath('top_mood.key', 'angry')
-            ->assertJsonPath('scores.angry', 1);
+            ->assertJsonPath('category_positions.angry', 0)
+            ->assertJsonPath('category_positions.sad', 1)
+            ->assertJsonPath('scores.angry', 0)
+            ->assertJsonPath('trend.0.mood_id', 6)
+            ->assertJsonPath('trend.0.mood', 'angry')
+            ->assertJsonPath('trend.0.mood_emoji', '😠')
+            ->assertJsonPath('trend.0.category_index', 0);
+    } finally {
+        CarbonImmutable::setTestNow();
+    }
+});
+
+test('statistics separates sad and angry check-ins cleanly across counts, trend points, and six unique categories', function () {
+    $user = User::factory()->create();
+
+    $sadMessageId = MotivationalMessage::query()->where('mood_id', 5)->value('message_id');
+    $angryMessageId = MotivationalMessage::query()->where('mood_id', 6)->value('message_id');
+
+    MoodCheckin::query()->create([
+        'user_id' => $user->user_id,
+        'mood_id' => 5,
+        'message_id' => $sadMessageId,
+        'checkin_date' => '2026-12-20',
+    ]);
+    MoodCheckin::query()->create([
+        'user_id' => $user->user_id,
+        'mood_id' => 6,
+        'message_id' => $angryMessageId,
+        'checkin_date' => '2026-12-21',
+    ]);
+    MoodCheckin::query()->create([
+        'user_id' => $user->user_id,
+        'mood_id' => 5,
+        'message_id' => $sadMessageId,
+        'checkin_date' => '2026-12-22',
+    ]);
+
+    $now = CarbonImmutable::parse('2026-12-23 02:30:00', 'UTC');
+    CarbonImmutable::setTestNow($now);
+
+    try {
+        $response = $this->actingAs($user)
+            ->withHeader('X-Timezone', 'Asia/Jakarta')
+            ->getJson('/api/statistics?period=30')
+            ->assertOk()
+            ->assertJsonPath('total_checkins', 3)
+            ->assertJsonPath('counts.sad', 2)
+            ->assertJsonPath('counts.angry', 1)
+            ->assertJsonPath('counts.happy', 0);
+
+        $positions = $response->json('category_positions');
+        expect(count($positions))->toBe(6);
+        expect(count(array_unique(array_values($positions))))->toBe(6);
+        expect($positions['angry'])->not->toBe($positions['sad']);
+
+        $trend = $response->json('trend');
+        expect($trend)->toHaveCount(3);
+        expect(collect($trend)->pluck('mood')->all())->toBe(['sad', 'angry', 'sad']);
+        expect(collect($trend)->pluck('mood_id')->all())->toBe([5, 6, 5]);
+        expect(collect($trend)->pluck('mood_emoji')->all())->toBe(['😢', '😠', '😢']);
+        expect(collect($trend)->pluck('category_index')->all())->toBe([1, 0, 1]);
     } finally {
         CarbonImmutable::setTestNow();
     }

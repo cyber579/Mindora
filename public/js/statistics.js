@@ -4,6 +4,130 @@
    exclusively from mood_checkins) and draws Doughnut, Bar, and Line charts.
    ========================================================================== */
 
+const MOOD_ID_KEY_MAP = {
+  1: "happy",
+  2: "good",
+  3: "neutral",
+  4: "tired",
+  5: "sad",
+  6: "angry"
+};
+
+const MOOD_CHART_POSITIONS = {
+  happy: 5,
+  good: 4,
+  neutral: 3,
+  tired: 2,
+  sad: 1,
+  angry: 0
+};
+
+const MOOD_TREND_ORDER = ["angry", "sad", "tired", "neutral", "good", "happy"];
+
+/**
+ * Resolves the canonical mood key for a trend point using mood_id first, then mood name.
+ */
+function resolveTrendMoodKey(entry) {
+  if (!entry) return "neutral";
+  if (entry.mood_id && MOOD_ID_KEY_MAP[entry.mood_id]) {
+    return MOOD_ID_KEY_MAP[entry.mood_id];
+  }
+  const key = typeof entry.mood === "string" ? entry.mood.toLowerCase() : "";
+  return MOOD_CATEGORIES[key] ? key : "neutral";
+}
+
+/**
+ * Builds the categorical line-chart dataset configuration for Mood Trends Over Time.
+ */
+function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nunito, system-ui, sans-serif", color: "#29204F" }, sharedTooltip = {}) {
+  const safeEntries = Array.isArray(trendEntries) ? trendEntries : [];
+  const trendLabels = safeEntries.map((entry) => formatShortDate(entry.date));
+  const trendValues = safeEntries.map((entry) => {
+    const moodKey = resolveTrendMoodKey(entry);
+    return MOOD_CHART_POSITIONS[moodKey];
+  });
+
+  return {
+    type: "line",
+    data: {
+      labels: trendLabels,
+      datasets: [
+        {
+          label: "Daily Mood",
+          data: trendValues,
+          borderColor: "#9D7AE3",
+          borderWidth: 2.5,
+          backgroundColor: "rgba(237, 229, 255, 0.42)",
+          pointBackgroundColor: safeEntries.map((entry) => {
+            const moodKey = resolveTrendMoodKey(entry);
+            return (MOOD_CATEGORIES[moodKey] || MOOD_CATEGORIES.neutral).chartBorder;
+          }),
+          pointBorderColor: "#FFFFFF",
+          pointBorderWidth: 2.5,
+          pointRadius: 5,
+          pointHoverRadius: 7,
+          tension: 0.34,
+          fill: true
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          ...sharedTooltip,
+          callbacks: {
+            title: (items) => {
+              if (!items || !items.length) return "";
+              const entry = safeEntries[items[0].dataIndex];
+              return entry && entry.date ? formatShortDate(entry.date) : "";
+            },
+            label: (context) => {
+              const entry = safeEntries[context.dataIndex];
+              const moodInfo = MOOD_CATEGORIES[resolveTrendMoodKey(entry)] || MOOD_CATEGORIES.neutral;
+              return ` ${moodInfo.label} ${moodInfo.emoji}`;
+            }
+          }
+        }
+      },
+      scales: {
+        y: {
+          type: "linear",
+          min: 0,
+          max: 5,
+          border: { display: false },
+          ticks: {
+            stepSize: 1,
+            autoSkip: false,
+            color: "#6D6295",
+            padding: 10,
+            font: { family: sharedFont.family, size: 12, weight: "600" },
+            callback: (value) => {
+              const moodKey = MOOD_TREND_ORDER[value];
+              const moodInfo = moodKey ? MOOD_CATEGORIES[moodKey] : null;
+              return moodInfo ? `${moodInfo.label} ${moodInfo.emoji}` : "";
+            }
+          },
+          grid: { color: "rgba(185, 154, 239, 0.2)", tickLength: 0 }
+        },
+        x: {
+          border: { display: false },
+          ticks: {
+            maxTicksLimit: 8,
+            maxRotation: 0,
+            color: "#6D6295",
+            padding: 8,
+            font: { family: sharedFont.family, size: 12, weight: "600" }
+          },
+          grid: { display: false }
+        }
+      }
+    }
+  };
+}
+
 let selectedStatsPeriodDays = 30;
 const activeChartInstances = {
   doughnut: null,
@@ -45,7 +169,14 @@ async function renderStatisticsPage() {
 
     const periods = [7, 30, 90];
     const totalCheckins = stats.total_checkins || 0;
-    const counts = stats.counts || { happy: 0, good: 0, neutral: 0, tired: 0, sad: 0 };
+    const counts = stats.counts || {
+      happy: 0,
+      good: 0,
+      neutral: 0,
+      tired: 0,
+      sad: 0,
+      angry: 0
+    };
     const topMoodInfo = stats.top_mood ? MOOD_CATEGORIES[stats.top_mood.key] : null;
     const topMoodCount = stats.top_mood ? stats.top_mood.count : 0;
     const topMoodPercent = stats.top_mood ? stats.top_mood.percentage : 0;
@@ -145,10 +276,10 @@ async function renderStatisticsPage() {
               <article class="card chart-card chart-card--wide">
                 <div class="chart-card-header">
                   <h2 class="chart-card-title">Mood Trends Over Time</h2>
-                  <p class="chart-card-subtitle">Your emotional rhythm from Sad (1) to Happy (5)</p>
+                  <p class="chart-card-subtitle">Your emotional patterns across six moods</p>
                 </div>
                 <div class="chart-canvas-wrap chart-canvas-wrap--tall">
-                  <canvas id="moodTrendChart" aria-label="Mood trends line chart"></canvas>
+                  <canvas id="moodTrendChart" aria-label="Categorical mood trends line chart across six moods"></canvas>
                 </div>
               </article>
             </div>
@@ -328,88 +459,13 @@ function renderStatisticsCharts(stats) {
     });
   }
 
-  // 3. Line Chart (Mood Trends Over Time)
+  // 3. Line Chart (Mood Trends Over Time — 6 distinct categorical mood levels)
   const trendCanvas = document.getElementById("moodTrendChart");
   if (trendCanvas) {
     const trendEntries = stats.trend || [];
-    const trendLabels = trendEntries.map((entry) => formatShortDate(entry.date));
-    const trendValues = trendEntries.map((entry) => entry.score);
-
-    activeChartInstances.line = new Chart(trendCanvas, {
-      type: "line",
-      data: {
-        labels: trendLabels,
-        datasets: [
-          {
-            label: "Daily Mood",
-            data: trendValues,
-            borderColor: "#9D7AE3",
-            borderWidth: 2.5,
-            backgroundColor: "rgba(237, 229, 255, 0.42)",
-            pointBackgroundColor: trendEntries.map(
-              (entry) => (MOOD_CATEGORIES[entry.mood] || MOOD_CATEGORIES.neutral).chartBorder
-            ),
-            pointBorderColor: "#FFFFFF",
-            pointBorderWidth: 2.5,
-            pointRadius: 5,
-            pointHoverRadius: 7,
-            tension: 0.34,
-            fill: true
-          }
-        ]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            ...sharedTooltip,
-            callbacks: {
-              label: (context) => {
-                const entry = trendEntries[context.dataIndex];
-                const moodInfo = MOOD_CATEGORIES[entry.mood] || MOOD_CATEGORIES.neutral;
-                return ` ${moodInfo.emoji} ${moodInfo.label}`;
-              }
-            }
-          }
-        },
-        scales: {
-          y: {
-            min: 1,
-            max: 5,
-            border: { display: false },
-            ticks: {
-              stepSize: 1,
-              color: "#6D6295",
-              padding: 10,
-              font: { family: sharedFont.family, size: 12, weight: "600" },
-              callback: (value) => {
-                const map = {
-                  1: "Sad / Angry",
-                  2: "Tired",
-                  3: "Neutral",
-                  4: "Good",
-                  5: "Happy"
-                };
-                return map[value] || value;
-              }
-            },
-            grid: { color: "rgba(185, 154, 239, 0.2)", tickLength: 0 }
-          },
-          x: {
-            border: { display: false },
-            ticks: {
-              maxTicksLimit: 8,
-              maxRotation: 0,
-              color: "#6D6295",
-              padding: 8,
-              font: { family: sharedFont.family, size: 12, weight: "600" }
-            },
-            grid: { display: false }
-          }
-        }
-      }
-    });
+    activeChartInstances.line = new Chart(
+      trendCanvas,
+      buildMoodTrendChartConfig(trendEntries, sharedFont, sharedTooltip)
+    );
   }
 }
