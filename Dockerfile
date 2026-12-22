@@ -125,6 +125,30 @@ EXPOSE 9000
 
 CMD ["php-fpm"]
 
+
+# ------------------------------------------------------------------------------
+# STAGE 3B: Local Runtime — khusus laptop yang menggunakan AVG Antivirus
+# Tidak digunakan untuk production/VPS.
+# Sertifikat AVG diambil dari named build context "local_certs"
+# (compose.local-avg.yaml), sehingga folder docker/certs tidak pernah masuk
+# ke build context utama stage runtime atau web.
+# ------------------------------------------------------------------------------
+FROM runtime AS runtime-local
+
+USER root
+
+# Instal CA certificates dan pasang Root CA AVG untuk inspeksi TLS lokal.
+RUN apk add --no-cache ca-certificates
+
+COPY --from=local_certs avg-root-ca.crt /usr/local/share/ca-certificates/avg-root-ca.crt
+
+RUN update-ca-certificates \
+    && echo 'openssl.cafile=/etc/ssl/cert.pem' > /usr/local/etc/php/conf.d/zz-local-ca.ini
+
+# Kembalikan user non-root seperti runtime production.
+USER www-data
+
+
 # ------------------------------------------------------------------------------
 # STAGE 4: Image Nginx Production (memakai public/ yang sama persis dengan app)
 # Dipakai oleh compose.production.yaml agar tidak bergantung pada bind mount host.

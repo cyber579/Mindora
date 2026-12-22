@@ -16,6 +16,10 @@
 .env.docker
 /auth.json
 
+# Local SSL certificates & local-only Docker overrides
+/docker/certs/
+/compose.local-avg.yaml
+
 # Database Backups
 *.sql
 *.sql.gz

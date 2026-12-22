@@ -37,6 +37,7 @@ bootstrap/cache/*.php
 Dockerfile
 compose.yaml
 compose.production.yaml
+compose.local-avg.yaml
 .env.production.example
 docker/*
 !docker/nginx

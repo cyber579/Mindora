@@ -2,7 +2,6 @@
 # ==============================================================================
 # compose.production.yaml — Mindora Production
 # Independent Services + Fault Isolation
-#
 # Environment: .env.production
 # Project: mindora
 # ==============================================================================
@@ -163,7 +162,7 @@ services:
 
 
   # ----------------------------------------------------------------------------
-  # PHPMYADMIN — Production Database Administration
+  # 5. PHPMYADMIN — Production Database Administration
   # ----------------------------------------------------------------------------
   phpmyadmin:
     image: phpmyadmin:5-apache
@@ -186,7 +185,7 @@ services:
 
 
 # ==============================================================================
-# VOLUMES — Existing Production Volumes
+# 6. VOLUMES — Existing Production Volumes
 # ==============================================================================
 
 volumes:
@@ -200,7 +199,7 @@ volumes:
 
 
 # ==============================================================================
-# NETWORK — Production Internal Network
+# 7. NETWORK — Production Internal Network
 # ==============================================================================
 
 networks:
