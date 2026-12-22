@@ -6,11 +6,22 @@ use App\Http\Controllers\Api\JournalController;
 use App\Http\Controllers\Api\MoodController;
 use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\StatisticsController;
+use App\Http\Controllers\Auth\GoogleAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('mindora');
 });
+
+Route::prefix('auth/google')->group(function () {
+    Route::get('/redirect', [GoogleAuthController::class, 'redirect'])->name('auth.google.redirect');
+    Route::get('/callback', [GoogleAuthController::class, 'callback'])->name('auth.google.callback');
+});
+
+Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])
+    ->name('password.reset');
+Route::post('/reset-password', [AuthController::class, 'resetPassword'])
+    ->name('password.update');
 
 Route::prefix('api')->group(function () {
     Route::post('/register', [AuthController::class, 'register']);

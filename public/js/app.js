@@ -32,6 +32,15 @@ document.addEventListener("DOMContentLoaded", async () => {
   // 3. Check authenticated session on the Laravel backend so page refresh preserves login.
   const currentUser = await fetchCurrentUser();
   navigateTo(currentUser ? "dashboard" : "login");
+
+  // 4. Surface any redirect status or error from OAuth / password reset flows cleanly.
+  const authNotice = document.body.dataset.authNotice;
+  const authError = document.body.dataset.authError;
+  if (authNotice) {
+    showToast(authNotice, "success");
+  } else if (!currentUser && authError) {
+    showToast(authError, "error");
+  }
 });
 
 /**

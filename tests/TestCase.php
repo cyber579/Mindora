@@ -39,6 +39,7 @@ abstract class TestCase extends BaseTestCase
             $table->uuid('user_id')->primary();
             $table->string('name', 100);
             $table->string('email', 255)->unique();
+            $table->string('google_id', 255)->nullable()->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
             $table->string('bio', 180)->nullable();

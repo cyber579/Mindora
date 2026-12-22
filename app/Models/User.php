@@ -22,7 +22,7 @@ use Illuminate\Support\Facades\Storage;
     'avatar_bg',
     'profile_photo_path',
 ])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'google_id'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

@@ -543,6 +543,7 @@ body[data-page="profile"] {
   font-size: 0.89rem;
   font-weight: 600;
   color: var(--text-secondary);
+  text-decoration: none;
 }
 
 .text-link-btn:hover {
@@ -814,6 +815,51 @@ body[data-page="profile"] {
   text-align: center;
   font-size: 0.9rem;
   color: var(--text-secondary);
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0;
+  color: var(--text-muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-transform: lowercase;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-color: var(--border-lavender);
+}
+
+.btn-google {
+  min-height: 44px;
+  text-decoration: none;
+  background-color: var(--white);
+  color: var(--text-main);
+  border-color: var(--border-lavender-strong);
+  box-shadow: 0 4px 12px rgba(41, 32, 79, 0.05);
+}
+
+.btn-google:hover {
+  background-color: var(--soft-lavender);
+  border-color: var(--primary-lavender);
+  box-shadow: 0 8px 18px rgba(185, 154, 239, 0.2);
+}
+
+.btn-google:focus-visible {
+  outline: 3px solid var(--primary-lavender);
+  outline-offset: 2px;
+}
+
+.google-icon {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
 }
 
 .auth-prototype-note {
