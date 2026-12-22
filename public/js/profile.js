@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MINDORA — PROFILE PAGE (Page 9)
-   Loads profile and wellness counts from GET /api/profile, supports editing
-   name/email/bio, choosing preset avatars, and uploading photos to Laravel.
+   MINDORA — HALAMAN PROFIL (Halaman 9)
+   Memuat profil dan statistik check-in/jurnal dari GET /api/profile,
+   mendukung edit nama/email/bio, pilihan preset avatar, dan unggah foto profil.
    ========================================================================== */
 
 let isProfileEditing = false;
@@ -20,7 +20,7 @@ const PRESET_AVATARS = [
 ];
 
 /**
- * Checks whether a preset option matches the active draft avatar.
+ * Memeriksa apakah opsi preset avatar cocok dengan draft avatar yang sedang aktif.
  */
 function isPresetSelected(preset, activeAvatar) {
   const avatar = activeAvatar || { type: "initials", value: "" };
@@ -31,7 +31,7 @@ function isPresetSelected(preset, activeAvatar) {
 }
 
 /**
- * Fetches fresh profile data + counts from GET /api/profile, then renders.
+ * Mengambil data profil dan ringkasan aktivitas dari GET /api/profile lalu merender halaman.
  */
 async function renderProfilePage(useCachedState = false) {
   const container = document.getElementById("page-profile");
@@ -70,7 +70,7 @@ async function renderProfilePage(useCachedState = false) {
 }
 
 /**
- * Renders the Profile card, details, avatar selector, edit form, and footprint counts.
+ * Merender kartu profil, pemilih avatar, form edit, dan jumlah riwayat check-in/jurnal.
  */
 function renderProfilePageView(container, currentUser, counts) {
   const activeAvatar = isProfileEditing

@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MINDORA — JOURNAL & JOURNAL EDITOR (Pages 5 & 6)
-   Connects listing, searching, date-filtering, creating, editing, and deleting
-   personal diary entries to Laravel's /api/journals endpoints.
+   MINDORA — HALAMAN JURNAL & EDITOR JURNAL (Halaman 5 & 6)
+   Menghubungkan daftar, pencarian, filter tanggal, pembuatan, penyuntingan,
+   dan penghapusan entri jurnal ke endpoint /api/journals Laravel.
    ========================================================================== */
 
 let journalSearchQuery = "";
@@ -9,7 +9,7 @@ let journalDateFilter = "";
 let journalSearchTimer = null;
 
 /**
- * Renders the "My Journal" main page (#page-journal).
+ * Merender halaman utama daftar jurnal (#page-journal).
  */
 function renderJournalPage() {
   const container = document.getElementById("page-journal");
@@ -98,7 +98,7 @@ function renderJournalPage() {
 }
 
 /**
- * Fetches filtered journals from GET /api/journals and renders cards or empty states.
+ * Mengambil daftar jurnal tersaring dari GET /api/journals dan merender kartu jurnal.
  */
 async function loadAndRenderJournalCards() {
   const resultsArea = document.getElementById("journalResultsArea");
@@ -216,8 +216,8 @@ async function loadAndRenderJournalCards() {
 }
 
 /**
- * Renders the Journal Editor / Detail page (#page-journal-editor) for creating
- * a new entry or loading/editing an existing entry from Laravel.
+ * Merender halaman Editor / Detail Jurnal (#page-journal-editor) untuk menulis
+ * entri baru atau mengubah entri yang sudah tersimpan.
  */
 async function renderJournalEditorPage(journalId = null) {
   const container = document.getElementById("page-journal-editor");
@@ -349,7 +349,7 @@ async function renderJournalEditorPage(journalId = null) {
 }
 
 /**
- * Validates and saves a new or updated journal entry to Laravel MySQL endpoints.
+ * Memvalidasi dan menyimpan entri jurnal baru atau perubahan ke backend Laravel.
  */
 async function saveJournal(existingId = null) {
   if (!getCurrentUser()) return;
@@ -402,7 +402,7 @@ async function saveJournal(existingId = null) {
 }
 
 /**
- * Shows a confirmation modal before deleting a journal entry via DELETE /api/journals/{id}.
+ * Menampilkan modal konfirmasi sebelum menghapus jurnal melalui DELETE /api/journals/{id}.
  */
 function confirmDeleteJournal(entryId, entryTitle, onDeleted) {
   if (!getCurrentUser()) return;

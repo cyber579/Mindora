@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MINDORA — GLOBAL DESIGN TOKENS, Y2K SCRAPBOOK SHELL, AUTH & PROFILE STYLES
-   Theme: Dreamy Pastel Y2K & Korean Digital Scrapbook ("Bunny Sanctuary")
+   MINDORA — TOKEN DESAIN GLOBAL, KERANGKA SCRAPBOOK, AUTH & PROFIL
+   Tema: Dreamy Pastel Y2K & Korean Digital Scrapbook ("Bunny Sanctuary")
    ========================================================================== */
 
 :root {
@@ -50,7 +50,7 @@
   --transition-gentle: 0.22s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Base Reset */
+/* Reset Dasar */
 *,
 *::before,
 *::after {
@@ -101,7 +101,7 @@ button {
 }
 
 /* ==========================================================================
-   PAGE-SPECIFIC DREAMY Y2K PASTEL BACKGROUNDS + SUBTLE PAPER DOT TEXTURE
+   LATAR BELAKANG PASTEL PER HALAMAN & TEKSTUR TITIK KERTAS
    ========================================================================== */
 
 body::before {
@@ -145,7 +145,7 @@ body[data-page="profile"] {
   background: linear-gradient(155deg, #ffffff 0%, var(--soft-pink) 42%, var(--soft-lavender) 100%);
 }
 
-/* Floating Dreamy Clouds & Y2K Sparkle Layer */
+/* Lapisan Dekorasi Awan & Kilau Latar Belakang */
 .dreamy-backdrop {
   position: fixed;
   inset: 0;
@@ -225,7 +225,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   SCRAPBOOK HELPERS, HANDWRITTEN CAPTIONS & BUNNY MASCOTS
+   ELEMEN SCRAPBOOK, CAPTION TULISAN TANGAN & MASKOT KELINCI
    ========================================================================== */
 
 .handwritten-tag {
@@ -307,7 +307,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   BRANDING & AVATAR HELPERS
+   KOMPONEN BRANDING & AVATAR PENGGUNA
    ========================================================================== */
 
 .brand-header {
@@ -446,7 +446,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   SHARED BUTTONS, INPUTS, CARDS & FEEDBACK
+   TOMBOL, INPUT, KARTU & UMPAN BALIK BERSAMA
    ========================================================================== */
 
 .card {
@@ -717,7 +717,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   AUTHENTICATION PAGES (Pages 1 & 2)
+   HALAMAN AUTENTIKASI (Login & Register)
    ========================================================================== */
 
 .auth-shell {
@@ -871,7 +871,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   AUTHENTICATED APP SHELL (Sidebar, Mobile Header, Mobile Bottom Bar)
+   KERANGKA APLIKASI TERAUTENTIKASI (Sidebar, Header Mobile & Navigasi Bawah)
    ========================================================================== */
 
 .app-shell {
@@ -1058,7 +1058,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   PROFILE PAGE (Page 9)
+   HALAMAN PROFIL PENGGUNA (Halaman 9)
    ========================================================================== */
 
 .profile-banner {
@@ -1310,7 +1310,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   MODAL DIALOG & TOAST NOTIFICATIONS
+   DIALOG MODAL & NOTIFIKASI TOAST
    ========================================================================== */
 
 .modal-backdrop {
@@ -1423,7 +1423,7 @@ body[data-page="profile"] {
 }
 
 /* ==========================================================================
-   RESPONSIVE BREAKPOINTS (Tablet & Mobile)
+   BREAKPOINT RESPONSIF (Tablet & Mobile)
    ========================================================================== */
 
 @media (max-width: 960px) {

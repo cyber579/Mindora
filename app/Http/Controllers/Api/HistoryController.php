@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 class HistoryController extends Controller
 {
     /**
-     * Return the authenticated user's mood check-in history, optionally filtered by date.
+     * Mengembalikan riwayat mood check-in milik pengguna, opsional disaring berdasarkan tanggal.
      */
     public function index(Request $request): JsonResponse
     {

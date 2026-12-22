@@ -7,7 +7,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // Validate journal ownership before inserting
+        // Validasi kepemilikan jurnal sebelum insert
         DB::unprepared("
             CREATE TRIGGER check_journal_owner_before_insert
             BEFORE INSERT ON journals
@@ -32,7 +32,7 @@ return new class extends Migration
             END
         ");
 
-        // Validate journal ownership before updating
+        // Validasi kepemilikan jurnal sebelum update
         DB::unprepared("
             CREATE TRIGGER check_journal_owner_before_update
             BEFORE UPDATE ON journals

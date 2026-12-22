@@ -8,14 +8,14 @@
   <title>Mindora — Mental Wellness Journal</title>
   <link rel="icon" type="image/jpeg" href="{{ asset('assets/images/mindora-logo.jpg') }}?v={{ @filemtime(public_path('assets/images/mindora-logo.jpg')) ?: '1' }}" />
 
-  <!-- Typography: Fredoka & Nunito for dreamy rounded UI, Gaegu for small scrapbook captions -->
+  <!-- Tipografi: Fredoka & Nunito untuk antarmuka utama, Gaegu untuk catatan gaya scrapbook -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
     href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Gaegu:wght@400;700&family=Nunito:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
 
-  <!-- Feature-separated CSS stylesheets -->
+  <!-- Stylesheet CSS terpisah per fitur -->
   <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ @filemtime(public_path('css/style.css')) ?: '1' }}" />
   <link rel="stylesheet" href="{{ asset('css/dashboard.css') }}?v={{ @filemtime(public_path('css/dashboard.css')) ?: '1' }}" />
   <link rel="stylesheet" href="{{ asset('css/mood.css') }}?v={{ @filemtime(public_path('css/mood.css')) ?: '1' }}" />
@@ -23,10 +23,10 @@
   <link rel="stylesheet" href="{{ asset('css/history.css') }}?v={{ @filemtime(public_path('css/history.css')) ?: '1' }}" />
   <link rel="stylesheet" href="{{ asset('css/statistics.css') }}?v={{ @filemtime(public_path('css/statistics.css')) ?: '1' }}" />
 
-  <!-- Chart.js for Mood Statistics visualizations -->
+  <!-- Chart.js untuk visualisasi Statistik Mood -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
 
-  <!-- Data & Application JavaScript Modules (loaded in dependency order) -->
+  <!-- Modul data dan JavaScript aplikasi (dimuat sesuai urutan dependensi) -->
   <script src="{{ asset('data/mockData.js') }}?v={{ @filemtime(public_path('data/mockData.js')) ?: '1' }}" defer></script>
   <script src="{{ asset('js/utils.js') }}?v={{ @filemtime(public_path('js/utils.js')) ?: '1' }}" defer></script>
   <script src="{{ asset('js/authentication.js') }}?v={{ @filemtime(public_path('js/authentication.js')) ?: '1' }}" defer></script>
@@ -41,7 +41,7 @@
 </head>
 
 <body data-page="login" data-auth-notice="{{ session('auth_notice', '') }}" data-auth-error="{{ session('auth_error', '') }}">
-  <!-- Subtle dreamy Y2K background clouds & sparkles (purely decorative) -->
+  <!-- Awan dan kilau dekoratif latar belakang -->
   <div class="dreamy-backdrop" aria-hidden="true">
     <span class="dreamy-blob dreamy-blob--lavender"></span>
     <span class="dreamy-blob dreamy-blob--blue"></span>
@@ -57,12 +57,9 @@
     </svg>
   </div>
 
-  <!-- =========================================================
-       AUTHENTICATION SCREENS (Login & Register)
-       Visible only when the user is signed out.
-       ========================================================= -->
+  <!-- Layar Autentikasi (Login & Register saat pengguna belum masuk) -->
   <div id="authContainer" class="auth-shell">
-    <!-- Page 1: Login -->
+    <!-- Halaman 1: Login -->
     <section id="page-login" class="auth-page is-active" aria-labelledby="loginHeading">
       <div class="auth-card scrapbook-card">
         <div class="auth-sticker-row" aria-hidden="true">
@@ -179,7 +176,7 @@
       </p>
     </section>
 
-    <!-- Page 2: Register -->
+    <!-- Halaman 2: Register -->
     <section id="page-register" class="auth-page" aria-labelledby="registerHeading">
       <div class="auth-card scrapbook-card">
         <div class="auth-sticker-row" aria-hidden="true">
@@ -335,12 +332,9 @@
     </section>
   </div>
 
-  <!-- =========================================================
-       MAIN APPLICATION SHELL (Authenticated Pages 3 to 9)
-       Includes desktop sidebar, mobile header, and mobile bottom bar.
-       ========================================================= -->
+  <!-- Shell Aplikasi Utama (Halaman 3-9 saat pengguna sudah masuk) -->
   <div id="appShell" class="app-shell is-hidden">
-    <!-- Desktop Sidebar -->
+    <!-- Sidebar Desktop -->
     <aside class="sidebar" aria-label="Main navigation">
       <div class="sidebar-top">
         <div class="sidebar-brand-card">
@@ -452,7 +446,7 @@
       </div>
     </aside>
 
-    <!-- Mobile Top Bar -->
+    <!-- Bilah Atas Mobile -->
     <header class="mobile-header">
       <div class="brand-header">
         <img src="{{ asset('assets/images/mindora-logo.jpg') }}" alt="Mindora logo" class="brand-logo brand-logo--mobile" />
@@ -474,31 +468,31 @@
       </div>
     </header>
 
-    <!-- Main Content Area for Pages 3-9 -->
+    <!-- Area Konten Utama Halaman 3-9 -->
     <main class="main-content">
-      <!-- Page 3: Dashboard -->
+      <!-- Halaman 3: Dashboard -->
       <section id="page-dashboard" class="app-page" aria-labelledby="dashboardGreeting"></section>
 
-      <!-- Page 4: Mood Check-in -->
+      <!-- Halaman 4: Mood Check-in -->
       <section id="page-mood" class="app-page" aria-labelledby="moodPageTitle"></section>
 
-      <!-- Page 5: Journal List -->
+      <!-- Halaman 5: Daftar Jurnal -->
       <section id="page-journal" class="app-page" aria-labelledby="journalPageTitle"></section>
 
-      <!-- Page 6: Journal Editor / Detail -->
+      <!-- Halaman 6: Editor / Detail Jurnal -->
       <section id="page-journal-editor" class="app-page" aria-labelledby="journalEditorTitle"></section>
 
-      <!-- Page 7: Mood History -->
+      <!-- Halaman 7: Riwayat Mood -->
       <section id="page-history" class="app-page" aria-labelledby="historyPageTitle"></section>
 
-      <!-- Page 8: Mood Statistics -->
+      <!-- Halaman 8: Statistik Mood -->
       <section id="page-statistics" class="app-page" aria-labelledby="statisticsPageTitle"></section>
 
-      <!-- Page 9: Profile -->
+      <!-- Halaman 9: Profil -->
       <section id="page-profile" class="app-page" aria-labelledby="profilePageTitle"></section>
     </main>
 
-    <!-- Mobile Bottom Navigation Bar -->
+    <!-- Navigasi Bawah Mobile -->
     <nav class="mobile-bottom-nav" aria-label="Mobile navigation">
       <button type="button" class="mobile-nav-item" data-navigate="dashboard">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"
@@ -558,9 +552,7 @@
     </nav>
   </div>
 
-  <!-- =========================================================
-       SHARED CONFIRMATION / INFO MODAL & TOAST NOTIFICATIONS
-       ========================================================= -->
+  <!-- Dialog Modal Konfirmasi & Notifikasi Toast -->
   <div id="modalBackdrop" class="modal-backdrop is-hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <div class="modal-card">
       <div class="modal-header">

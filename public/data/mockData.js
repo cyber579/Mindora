@@ -1,12 +1,11 @@
 /* ==========================================================================
-   MINDORA — MOOD VISUAL CATALOG
-   Provides canonical labels, emojis, descriptions, and Chart.js colors for
-   Mindora's six mood categories. Motivational messages and mood statistics
-   are served by the Laravel + MySQL backend.
+   MINDORA — KATALOG VISUAL MOOD
+   Menyediakan label kanonik, emoji, deskripsi, warna grafik, dan posisi kategori
+   untuk enam mood Mindora sebagai satu sumber referensi bersama di frontend.
    ========================================================================== */
 
 /**
- * Visual metadata for the six mood categories supported by Mindora.
+ * Metadata visual untuk enam kategori mood Mindora.
  */
 const MOOD_CATEGORIES = {
   happy: {
@@ -72,7 +71,7 @@ const MOOD_CATEGORIES = {
 };
 
 /**
- * Returns Mindora's six canonical mood categories ordered explicitly by moodId (1..6).
+ * Mengembalikan enam kategori mood terurut eksplisit berdasarkan moodId (1..6).
  */
 function getOrderedMoodCategories() {
   return Object.values(MOOD_CATEGORIES)
@@ -81,7 +80,7 @@ function getOrderedMoodCategories() {
 }
 
 /**
- * Resolves a mood category object by explicit mood_id first, then mood key string.
+ * Mencocokkan kategori mood berdasarkan mood_id terlebih dahulu, lalu key mood.
  */
 function resolveMoodCategory(entryOrKey) {
   if (entryOrKey && typeof entryOrKey === "object") {

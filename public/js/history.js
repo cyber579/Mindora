@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MINDORA — MOOD HISTORY PAGE (Page 7)
-   Fetches the authenticated user's mood check-ins from GET /api/history and
-   renders the interactive monthly calendar, date filter, and timeline.
+   MINDORA — HALAMAN RIWAYAT MOOD (Halaman 7)
+   Mengambil riwayat check-in dari GET /api/history serta merender
+   kalender bulanan interaktif, filter tanggal, dan lini masa mood.
    ========================================================================== */
 
 let historyViewYear = null;
@@ -9,7 +9,7 @@ let historyViewMonth = null;
 let historySelectedDate = "";
 
 /**
- * Resets the history calendar view to the current month/year in the user's timezone.
+ * Mengembalikan tampilan bulan/tahun kalender ke bulan berjalan sesuai timezone pengguna.
  */
 function resetHistoryViewToToday(todayKey = getTodayDateKey()) {
   const parsed = parseDateKey(todayKey);
@@ -18,7 +18,7 @@ function resetHistoryViewToToday(todayKey = getTodayDateKey()) {
 }
 
 /**
- * Fetches mood check-in history from Laravel and renders #page-history.
+ * Mengambil riwayat check-in dari Laravel lalu merender #page-history.
  */
 async function renderHistoryPage() {
   const container = document.getElementById("page-history");
@@ -142,7 +142,7 @@ async function renderHistoryPage() {
 }
 
 /**
- * Renders the interactive monthly calendar grid inside #historyCalendarCard.
+ * Merender kisi kalender bulanan interaktif di dalam #historyCalendarCard.
  */
 function renderHistoryCalendar(userCheckins) {
   const calendarCard = document.getElementById("historyCalendarCard");
@@ -256,7 +256,7 @@ function renderHistoryCalendar(userCheckins) {
 }
 
 /**
- * Renders the chronological timeline list of mood check-ins.
+ * Merender daftar lini masa check-in mood secara kronologis.
  */
 function renderHistoryTimeline(userCheckins) {
   const timelineList = document.getElementById("historyTimelineList");

@@ -33,25 +33,25 @@ Route::prefix('api')->middleware(ResolveUserTimezone::class)->group(function () 
     Route::middleware('auth')->group(function () {
         Route::get('/user', [AuthController::class, 'user']);
 
-        // Moods & daily check-ins
+        // Mood & check-in harian
         Route::get('/moods', [MoodController::class, 'moods']);
         Route::get('/mood-checkins', [MoodController::class, 'index']);
         Route::get('/mood-checkins/today', [MoodController::class, 'today']);
         Route::post('/mood-checkins', [MoodController::class, 'store']);
         Route::delete('/mood-checkins/{checkin}', [MoodController::class, 'destroy']);
 
-        // Journals
+        // Jurnal
         Route::get('/journals', [JournalController::class, 'index']);
         Route::get('/journals/{journal}', [JournalController::class, 'show']);
         Route::post('/journals', [JournalController::class, 'store']);
         Route::put('/journals/{journal}', [JournalController::class, 'update']);
         Route::delete('/journals/{journal}', [JournalController::class, 'destroy']);
 
-        // History & Statistics
+        // Riwayat & Statistik
         Route::get('/history', [HistoryController::class, 'index']);
         Route::get('/statistics', [StatisticsController::class, 'index']);
 
-        // Profile
+        // Profil pengguna
         Route::get('/profile', [ProfileController::class, 'show']);
         Route::put('/profile', [ProfileController::class, 'update']);
     });

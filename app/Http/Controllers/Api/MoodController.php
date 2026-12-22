@@ -16,8 +16,7 @@ use Illuminate\Support\Str;
 class MoodController extends Controller
 {
     /**
-     * Format a MoodCheckin model (with mood and motivationalMessage loaded)
-     * into a consistent frontend payload.
+     * Memformat model MoodCheckin ke payload JSON untuk frontend.
      */
     public static function formatCheckin(MoodCheckin $checkin): array
     {
@@ -41,7 +40,7 @@ class MoodController extends Controller
     }
 
     /**
-     * Return all mood categories stored in MySQL.
+     * Mengembalikan seluruh kategori mood yang tersimpan di database.
      */
     public function moods(): JsonResponse
     {
@@ -61,7 +60,7 @@ class MoodController extends Controller
     }
 
     /**
-     * Return all mood check-ins belonging to the authenticated user.
+     * Mengembalikan seluruh mood check-in milik pengguna yang login.
      */
     public function index(Request $request): JsonResponse
     {
@@ -79,7 +78,7 @@ class MoodController extends Controller
     }
 
     /**
-     * Return today's check-in for the authenticated user, or null if not yet checked in.
+     * Mengembalikan check-in hari ini milik pengguna, atau null jika belum check-in.
      */
     public function today(Request $request): JsonResponse
     {
@@ -97,7 +96,7 @@ class MoodController extends Controller
     }
 
     /**
-     * Create today's mood check-in for the authenticated user (max 1 per day).
+     * Menyimpan mood check-in hari ini (maksimal satu kali per hari kalender pengguna).
      */
     public function store(Request $request): JsonResponse
     {
@@ -178,7 +177,7 @@ class MoodController extends Controller
     }
 
     /**
-     * Delete a check-in owned by the authenticated user while preserving journals.
+     * Menghapus mood check-in milik pengguna tanpa menghapus jurnal terkait.
      */
     public function destroy(Request $request, MoodCheckin $checkin): JsonResponse
     {
@@ -196,8 +195,8 @@ class MoodController extends Controller
     }
 
     /**
-     * Select an eligible motivational message for the mood while avoiding
-     * repeating messages shown in the user's most recent 5 check-ins.
+     * Memilih pesan motivasi sesuai mood dengan menghindari pengulangan
+     * dari 5 check-in terakhir milik pengguna tersebut.
      */
     private function selectMotivationalMessage(string $userId, int $moodId): ?MotivationalMessage
     {
@@ -229,8 +228,7 @@ class MoodController extends Controller
                 return $freshMessages->random();
             }
 
-            // All eligible messages appeared in the recent window: pick the least
-            // recently shown message for this specific user.
+            // Jika semua pesan baru saja muncul, pilih yang paling lama tidak tampil untuk user ini.
             $eligibleIds = $eligibleMessages->pluck('message_id')->all();
             $historyOrder = MoodCheckin::where('user_id', $userId)
                 ->whereIn('message_id', $eligibleIds)
@@ -250,7 +248,7 @@ class MoodController extends Controller
                 ->sortByDesc(fn (MotivationalMessage $message) => $lastSeenRank[$message->message_id] ?? PHP_INT_MAX)
                 ->first();
         } catch (\Throwable) {
-            // Never block a valid mood check-in if anti-repetition lookup fails.
+            // Pastikan check-in harian tetap berhasil walau lookup riwayat pesan gagal.
             return $eligibleMessages->first();
         }
     }

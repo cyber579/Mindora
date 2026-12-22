@@ -7,8 +7,8 @@ use Illuminate\Database\Migrations\Migration;
 return new class extends Migration
 {
     /**
-     * Idempotently add the Angry mood category and expand motivational
-     * messages to 36 entries without altering existing moods or check-ins.
+     * Menambahkan mood Angry dan memperluas pesan motivasi menjadi 36 entri secara idempoten
+     * tanpa mengubah mood atau data check-in yang sudah ada.
      */
     public function up(): void
     {
@@ -18,7 +18,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Intentionally preserve mood and motivational message records to avoid
-        // breaking existing mood_checkins foreign-key references.
+        // Pertahankan data mood dan pesan agar relasi foreign-key mood_checkins tetap utuh.
     }
 };

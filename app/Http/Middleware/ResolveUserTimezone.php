@@ -10,8 +10,8 @@ use Symfony\Component\HttpFoundation\Response;
 class ResolveUserTimezone
 {
     /**
-     * Resolve and attach the validated user IANA timezone to the request
-     * without mutating the global PHP or Laravel timezone.
+     * Memvalidasi dan menyematkan timezone IANA pengguna ke atribut request
+     * tanpa mengubah timezone global PHP atau Laravel.
      */
     public function handle(Request $request, Closure $next): Response
     {

@@ -1,22 +1,21 @@
 /* ==========================================================================
-   MINDORA — AUTHENTICATION MODULE (Laravel Session Auth)
-   Connects Login, Register, Forgot Password, Logout, and Current User state
-   to Laravel's session-backed /api/* endpoints.
+   MINDORA — MODUL AUTENTIKASI (Sesi Laravel)
+   Menghubungkan Login, Register, Lupa Password, Logout, dan state pengguna aktif
+   dengan endpoint /api/* berbasis sesi Laravel.
    ========================================================================== */
 
 let currentAuthenticatedUser = null;
 let serverTodayDateKey = null;
 
 /**
- * Returns the currently signed-in user held in memory from Laravel session auth,
- * or null when unauthenticated.
+ * Mengembalikan data pengguna yang sedang login dari memori, atau null jika belum masuk.
  */
 function getCurrentUser() {
   return currentAuthenticatedUser;
 }
 
 /**
- * Replaces the in-memory user object and updates sidebar/header UI.
+ * Memperbarui state pengguna di memori serta tampilan avatar/nama sidebar.
  */
 function setCurrentUser(user, todayDate = null) {
   currentAuthenticatedUser = user || null;
@@ -27,7 +26,7 @@ function setCurrentUser(user, todayDate = null) {
 }
 
 /**
- * Queries Laravel for the active authenticated session on initial page load.
+ * Memeriksa sesi autentikasi aktif di Laravel saat halaman pertama dimuat.
  */
 async function fetchCurrentUser() {
   try {
@@ -41,7 +40,7 @@ async function fetchCurrentUser() {
 }
 
 /**
- * Handles an expired/unauthorized session (HTTP 401) cleanly.
+ * Menangani sesi yang kedaluwarsa atau tidak sah (HTTP 401) lalu mengarahkan ke Login.
  */
 function handleUnauthorizedSession() {
   const wasSignedIn = currentAuthenticatedUser !== null;
@@ -58,8 +57,7 @@ function handleUnauthorizedSession() {
 }
 
 /**
- * Renders an avatar circle element with either an uploaded photo URL,
- * a preset pastel emoji avatar, or the user's name initials.
+ * Merender lingkaran avatar dari foto unggahan, preset emoji pastel, atau inisial nama.
  */
 function renderAvatarElement(element, user) {
   if (!element || !user) return;
@@ -92,8 +90,7 @@ function renderAvatarElement(element, user) {
 }
 
 /**
- * Updates the sidebar and mobile header avatar/name whenever the user signs in
- * or edits their profile.
+ * Memperbarui avatar dan nama pada sidebar maupun header mobile setelah login atau edit profil.
  */
 function syncUserSummaryUI() {
   const currentUser = getCurrentUser();
@@ -111,7 +108,7 @@ function syncUserSummaryUI() {
 }
 
 /**
- * Handles Login form submission against POST /api/login.
+ * Memproses pengiriman form Login ke POST /api/login.
  */
 async function handleLoginSubmit(event) {
   event.preventDefault();
@@ -158,7 +155,7 @@ async function handleLoginSubmit(event) {
 }
 
 /**
- * Handles Register form submission against POST /api/register.
+ * Memproses pengiriman form Registrasi ke POST /api/register.
  */
 async function handleRegisterSubmit(event) {
   event.preventDefault();
@@ -219,7 +216,7 @@ async function handleRegisterSubmit(event) {
 }
 
 /**
- * Opens an interactive Forgot Password dialog backed by POST /api/forgot-password.
+ * Membuka dialog Lupa Password yang mengirim permintaan ke POST /api/forgot-password.
  */
 function openForgotPasswordModal() {
   openModal({
@@ -270,7 +267,7 @@ function openForgotPasswordModal() {
 }
 
 /**
- * Signs out via POST /api/logout and returns to the Login screen.
+ * Mengeluarkan pengguna melalui POST /api/logout dan kembali ke halaman Login.
  */
 async function handleLogout() {
   try {
@@ -279,7 +276,7 @@ async function handleLogout() {
       skipAuthRedirect: true
     });
   } catch {
-    // Clear client state even if the session had already expired.
+    // Tetap bersihkan state klien walau sesi di server sudah kedaluwarsa.
   }
 
   currentAuthenticatedUser = null;
@@ -296,7 +293,7 @@ async function handleLogout() {
 }
 
 /**
- * Attaches listeners to login, register, forgot-password, and password-visibility toggles.
+ * Memasang event listener untuk form login, registrasi, lupa password, dan tombol intip password.
  */
 function setupAuthenticationListeners() {
   const loginForm = document.getElementById("loginForm");
@@ -313,7 +310,7 @@ function setupAuthenticationListeners() {
     forgotBtn.addEventListener("click", openForgotPasswordModal);
   }
 
-  // Wire all show/hide password eye buttons across Login and Register pages.
+  // Hubungkan tombol toggle tampil/sembunyikan password di halaman Login dan Register.
   document.querySelectorAll("[data-toggle-password]").forEach((button) => {
     button.addEventListener("click", () => {
       const targetId = button.getAttribute("data-toggle-password");

@@ -1,13 +1,13 @@
 /* ==========================================================================
-   MINDORA — SHARED UTILITIES & LARAVEL API CLIENT
-   Centralizes fetch() API calls with CSRF protection, HTTP error handling,
-   date formatting, HTML safety, modals, and toasts.
+   MINDORA — UTILITAS BERSAMA & KLIEN API LARAVEL
+   Memusatkan pemanggilan fetch() dengan proteksi CSRF, penanganan error HTTP,
+   pemformatan tanggal/timezone, sanitasi HTML, modal, dan notifikasi toast.
    ========================================================================== */
 
 const FALLBACK_TIMEZONE = "Asia/Jakarta";
 
 /**
- * Validates whether a string is a recognized IANA timezone identifier.
+ * Memeriksa apakah string merupakan identifier timezone IANA yang valid.
  */
 function isValidIanaTimeZone(timeZone) {
   if (typeof timeZone !== "string" || !timeZone.trim()) return false;
@@ -20,7 +20,7 @@ function isValidIanaTimeZone(timeZone) {
 }
 
 /**
- * Detects the browser's IANA timezone, falling back safely to Asia/Jakarta.
+ * Mendeteksi timezone IANA browser pengguna, dengan fallback aman ke Asia/Jakarta.
  */
 function getUserTimeZone() {
   try {
@@ -29,13 +29,12 @@ function getUserTimeZone() {
       return detected.trim();
     }
   } catch {
-    // Fall through to the configured fallback timezone.
   }
   return FALLBACK_TIMEZONE;
 }
 
 /**
- * Extracts calendar and clock parts for an instant in the specified IANA timezone.
+ * Mengambil komponen tanggal dan jam sesuai timezone IANA yang dipilih.
  */
 function getTimeZoneDateParts(dateInput = new Date(), timeZone = getUserTimeZone()) {
   const safeZone = isValidIanaTimeZone(timeZone) ? timeZone : FALLBACK_TIMEZONE;
@@ -83,7 +82,7 @@ function getTimeZoneDateParts(dateInput = new Date(), timeZone = getUserTimeZone
 }
 
 /**
- * Reads the Laravel CSRF token from the Blade <meta name="csrf-token"> tag.
+ * Membaca token CSRF Laravel dari tag <meta name="csrf-token">.
  */
 function getCsrfToken() {
   const meta = document.querySelector('meta[name="csrf-token"]');
@@ -91,7 +90,7 @@ function getCsrfToken() {
 }
 
 /**
- * Updates the CSRF meta token after login, registration, or logout.
+ * Memperbarui meta token CSRF setelah login, registrasi, atau logout.
  */
 function updateCsrfToken(nextToken) {
   if (!nextToken) return;
@@ -102,7 +101,7 @@ function updateCsrfToken(nextToken) {
 }
 
 /**
- * Extracts a readable message from a Laravel JSON error payload.
+ * Mengambil pesan error yang mudah dibaca dari respons JSON Laravel.
  */
 function extractApiErrorMessage(payload, fallbackMessage) {
   if (payload && payload.errors && typeof payload.errors === "object") {
@@ -118,8 +117,8 @@ function extractApiErrorMessage(payload, fallbackMessage) {
 }
 
 /**
- * Performs a same-origin fetch() request to Laravel JSON endpoints with CSRF
- * headers, session cookies, and centralized HTTP status handling.
+ * Mengirim request fetch() ke endpoint JSON Laravel dengan header CSRF,
+ * timezone pengguna, sesi cookie, dan penanganan status HTTP terpusat.
  */
 async function apiRequest(url, options = {}) {
   const method = (options.method || "GET").toUpperCase();
@@ -197,7 +196,7 @@ async function apiRequest(url, options = {}) {
 }
 
 /**
- * Prevents duplicate form/button submissions while an async request is pending.
+ * Mencegah pengiriman ganda form atau tombol selama proses async berlangsung.
  */
 async function withSubmitLock(button, pendingLabel, asyncTask) {
   if (button && button.disabled) return;
@@ -221,7 +220,7 @@ async function withSubmitLock(button, pendingLabel, asyncTask) {
 }
 
 /**
- * Converts a Date object into a local YYYY-MM-DD key.
+ * Mengonversi objek Date menjadi kunci tanggal lokal YYYY-MM-DD.
  */
 function toDateKey(dateObj) {
   const year = dateObj.getFullYear();
@@ -231,7 +230,7 @@ function toDateKey(dateObj) {
 }
 
 /**
- * Returns today's date in YYYY-MM-DD format in the user's resolved timezone.
+ * Mengembalikan tanggal hari ini berformat YYYY-MM-DD sesuai timezone pengguna.
  */
 function getTodayDateKey(timeZone = getUserTimeZone()) {
   const { dateKey } = getTimeZoneDateParts(new Date(), timeZone);
@@ -245,7 +244,7 @@ function getTodayDateKey(timeZone = getUserTimeZone()) {
 }
 
 /**
- * Parses a YYYY-MM-DD string safely into a local Date object (avoids UTC offset shifts).
+ * Mengurai string YYYY-MM-DD ke objek Date lokal agar tidak bergeser oleh offset UTC.
  */
 function parseDateKey(dateKey) {
   const [year, month, day] = String(dateKey).split("-").map(Number);
@@ -253,7 +252,7 @@ function parseDateKey(dateKey) {
 }
 
 /**
- * Formats an ISO 8601 UTC timestamp in the user's resolved IANA timezone.
+ * Memformat timestamp UTC ISO 8601 menjadi tanggal lengkap sesuai timezone pengguna.
  */
 function formatTimestampLong(timestamp, timeZone = getUserTimeZone()) {
   if (!timestamp) return "";
@@ -273,7 +272,7 @@ function formatTimestampLong(timestamp, timeZone = getUserTimeZone()) {
 }
 
 /**
- * Formats an ISO 8601 UTC timestamp as a compact date in the user's timezone.
+ * Memformat timestamp UTC ISO 8601 menjadi tanggal ringkas sesuai timezone pengguna.
  */
 function formatTimestampShort(timestamp, timeZone = getUserTimeZone()) {
   if (!timestamp) return "";
@@ -292,7 +291,7 @@ function formatTimestampShort(timestamp, timeZone = getUserTimeZone()) {
 }
 
 /**
- * Formats YYYY-MM-DD (or ISO timestamp) into a warm readable date, e.g. "Wednesday, Dec 2, 2026".
+ * Memformat YYYY-MM-DD (atau timestamp ISO) ke tanggal lengkap (misal "Wednesday, Dec 2, 2026").
  */
 function formatLongDate(dateKey, timeZone = getUserTimeZone()) {
   if (typeof dateKey === "string" && dateKey.includes("T")) {
@@ -308,7 +307,7 @@ function formatLongDate(dateKey, timeZone = getUserTimeZone()) {
 }
 
 /**
- * Formats YYYY-MM-DD (or ISO timestamp) into a compact date, e.g. "Dec 2, 2026".
+ * Memformat YYYY-MM-DD (atau timestamp ISO) ke tanggal ringkas (misal "Dec 2, 2026").
  */
 function formatShortDate(dateKey, timeZone = getUserTimeZone()) {
   if (typeof dateKey === "string" && dateKey.includes("T")) {
@@ -323,7 +322,7 @@ function formatShortDate(dateKey, timeZone = getUserTimeZone()) {
 }
 
 /**
- * Returns a gentle time-appropriate greeting in the user's resolved timezone:
+ * Menghasilkan sapaan sesuai jam lokal pada timezone pengguna:
  * 05:00-11:59 Good morning, 12:00-16:59 Good afternoon,
  * 17:00-20:59 Good evening, 21:00-04:59 Good night.
  */
@@ -336,7 +335,7 @@ function getTimeGreeting(dateInput = new Date(), timeZone = getUserTimeZone()) {
 }
 
 /**
- * Escapes HTML special characters before inserting user text into innerHTML.
+ * Menjaga karakter khusus HTML sebelum teks pengguna disisipkan ke innerHTML.
  */
 function escapeHtml(value) {
   return String(value ?? "")
@@ -348,7 +347,7 @@ function escapeHtml(value) {
 }
 
 /**
- * Builds up to 2 uppercase initials from a user's full name.
+ * Membentuk hingga 2 huruf inisial kapital dari nama lengkap pengguna.
  */
 function getUserInitials(name) {
   const parts = String(name || "")
@@ -362,14 +361,14 @@ function getUserInitials(name) {
 }
 
 /**
- * Basic email format validation for login, register, and profile forms.
+ * Validasi dasar format alamat email untuk form login, registrasi, dan profil.
  */
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email).trim());
 }
 
 /**
- * Displays a temporary gentle toast notification in the top-right corner.
+ * Menampilkan notifikasi toast sementara di pojok kanan atas layar.
  */
 function showToast(message, variant = "info") {
   const container = document.getElementById("toastContainer");
@@ -386,7 +385,7 @@ function showToast(message, variant = "info") {
 }
 
 /**
- * Opens the shared modal dialog with custom title, HTML body, and action buttons.
+ * Membuka dialog modal bersama dengan judul, konten HTML, dan tombol aksi.
  */
 function openModal({ title, bodyHtml, actions = [] }) {
   const backdrop = document.getElementById("modalBackdrop");
@@ -417,7 +416,7 @@ function openModal({ title, bodyHtml, actions = [] }) {
 }
 
 /**
- * Closes the shared modal dialog.
+ * Menutup dialog modal bersama.
  */
 function closeModal() {
   const backdrop = document.getElementById("modalBackdrop");
@@ -427,8 +426,7 @@ function closeModal() {
 }
 
 /**
- * Returns a consistent kawaii bunny mascot SVG sharing one base silhouette and
- * proportions across all 6 moods, changing only pastel aura and facial expression.
+ * Menghasilkan SVG maskot kelinci Mindora untuk setiap dari 6 kategori mood.
  */
 function getMoodBunnySvg(moodKey, sizeClass = "") {
   const palettes = {
@@ -506,7 +504,6 @@ function getMoodBunnySvg(moodKey, sizeClass = "") {
       `;
       break;
     default:
-      // neutral
       faceMarkup = `
         <circle cx="45" cy="60" r="3.4" fill="#29204F"/>
         <circle cx="75" cy="60" r="3.4" fill="#29204F"/>
@@ -534,7 +531,7 @@ function getMoodBunnySvg(moodKey, sizeClass = "") {
 }
 
 /**
- * Returns a gentle dreamy waiting bunny sticker for empty/unchecked UI cards.
+ * Menghasilkan stiker kelinci tenang untuk kartu kosong atau yang belum diisi.
  */
 function getCalmBunnyStickerSvg(className = "") {
   return `
@@ -560,7 +557,7 @@ function getCalmBunnyStickerSvg(className = "") {
 }
 
 /**
- * Returns a gentle pastel bunny sticker covering its eyes with paws for hidden privacy states.
+ * Menghasilkan stiker kelinci pastel yang menutup mata dengan cakarnya untuk mode privasi jurnal.
  */
 function getNoPeekingBunnyStickerSvg(className = "") {
   return `

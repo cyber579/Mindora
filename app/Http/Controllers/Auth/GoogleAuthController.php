@@ -17,7 +17,7 @@ use Laravel\Socialite\Two\InvalidStateException;
 class GoogleAuthController extends Controller
 {
     /**
-     * Redirect the visitor to Google's OAuth 2.0 consent screen.
+     * Mengarahkan pengunjung ke halaman persetujuan Google OAuth 2.0.
      */
     public function redirect(): RedirectResponse
     {
@@ -36,8 +36,8 @@ class GoogleAuthController extends Controller
     }
 
     /**
-     * Handle the OAuth 2.0 callback from Google, verify email status,
-     * and sign in or safely link the Mindora account.
+     * Menangani callback OAuth 2.0 dari Google, memeriksa status verifikasi email,
+     * lalu login atau menautkan akun Mindora secara aman.
      */
     public function callback(Request $request): RedirectResponse
     {
@@ -108,14 +108,14 @@ class GoogleAuthController extends Controller
             $userByGoogleId = User::where('google_id', $googleId)->first();
             $userByEmail = User::whereRaw('LOWER(email) = ?', [$email])->first();
 
-            // Prevent unsafe linking when Google ID and email point to different Mindora accounts.
+            // Cegah penautan otomatis jika Google ID dan email merujuk ke dua akun berbeda.
             if ($userByGoogleId && $userByEmail && $userByGoogleId->user_id !== $userByEmail->user_id) {
                 return [
                     'error' => 'This Google account conflicts with another Mindora account using that email. Please sign in with your email and password.',
                 ];
             }
 
-            // Scenario C: Google ID is already linked to an existing Mindora account.
+            // Skenario C: Google ID sudah tertaut ke akun Mindora yang ada.
             if ($userByGoogleId) {
                 if ($userByGoogleId->email_verified_at === null && Str::lower($userByGoogleId->email) === $email) {
                     $userByGoogleId->email_verified_at = now();
@@ -128,7 +128,7 @@ class GoogleAuthController extends Controller
                 ];
             }
 
-            // Scenario B: Existing Mindora account matches the verified Google email.
+            // Skenario B: Akun Mindora lama cocok dengan email Google yang terverifikasi.
             if ($userByEmail) {
                 if ($userByEmail->google_id !== null && $userByEmail->google_id !== $googleId) {
                     return [
@@ -148,7 +148,7 @@ class GoogleAuthController extends Controller
                 ];
             }
 
-            // Scenario A: New Mindora user created via Google (no plaintext password, no Google photo).
+            // Skenario A: Pengguna baru via Google (tanpa password plaintext dan foto Google).
             $fallbackName = Str::before($email, '@') ?: 'Mindora User';
             $displayName = mb_substr($rawName !== '' ? $rawName : $fallbackName, 0, 100);
 
@@ -192,7 +192,7 @@ class GoogleAuthController extends Controller
     }
 
     /**
-     * Ensure required Google OAuth configuration values are present.
+     * Memastikan kredensial Google OAuth sudah terisi di konfigurasi.
      */
     private function isConfigured(): bool
     {

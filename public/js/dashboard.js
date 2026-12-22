@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MINDORA — DASHBOARD PAGE (Page 3)
-   Fetches the user's mood check-ins and journals from Laravel and renders the
-   welcome greeting and 5 main dashboard cards.
+   MINDORA — HALAMAN DASHBOARD (Halaman 3)
+   Mengambil data mood check-in dan jurnal dari Laravel lalu merender
+   sapaan selamat datang dan 5 kartu utama Dashboard.
    ========================================================================== */
 
 const JOURNAL_PRIVACY_STORAGE_KEY = "mindora_journal_privacy_hidden";
@@ -11,7 +11,7 @@ let journalPrivacyFallbackHidden = false;
 let cachedDashboardRecentJournals = [];
 
 /**
- * Returns whether Dashboard journal previews are currently hidden in this tab session.
+ * Memeriksa apakah pratinjau jurnal di Dashboard sedang disembunyikan pada sesi tab ini.
  */
 function getDashboardJournalPrivacyHidden() {
   try {
@@ -26,7 +26,7 @@ function getDashboardJournalPrivacyHidden() {
 }
 
 /**
- * Stores the Dashboard journal privacy preference for the current tab session.
+ * Menyimpan preferensi privasi pratinjau jurnal untuk sesi tab saat ini.
  */
 function setDashboardJournalPrivacyHidden(hidden) {
   journalPrivacyFallbackHidden = Boolean(hidden);
@@ -39,12 +39,11 @@ function setDashboardJournalPrivacyHidden(hidden) {
       );
     }
   } catch (error) {
-    // Fallback flag already updated when sessionStorage is unavailable.
   }
 }
 
 /**
- * Returns an inline accessible SVG icon for the Dashboard journal Eye Toggle.
+ * Mengembalikan ikon SVG mata untuk tombol privasi jurnal di Dashboard.
  */
 function getJournalPrivacyEyeIconSvg(isHidden) {
   if (isHidden) {
@@ -67,7 +66,7 @@ function getJournalPrivacyEyeIconSvg(isHidden) {
 }
 
 /**
- * Renders either the playful privacy shield or recent journal previews inside #dashJournalBody.
+ * Merender tampilan pelindung privasi atau pratinjau jurnal terbaru di dalam #dashJournalBody.
  */
 function renderDashboardJournalBody(recentJournals) {
   const bodyEl = document.getElementById("dashJournalBody");
@@ -119,7 +118,7 @@ function renderDashboardJournalBody(recentJournals) {
 }
 
 /**
- * Synchronizes the Eye Toggle button attributes and icon to match privacy state.
+ * Menyelaraskan atribut aksesibilitas dan ikon tombol Eye Toggle dengan state privasi aktif.
  */
 function syncJournalPrivacyToggleButton(isHidden) {
   const toggleBtn = document.getElementById("journalPrivacyToggleBtn");
@@ -134,7 +133,7 @@ function syncJournalPrivacyToggleButton(isHidden) {
 }
 
 /**
- * Toggles Dashboard journal preview privacy immediately using in-memory journals.
+ * Mengubah status privasi pratinjau jurnal langsung dari data memori tanpa reload.
  */
 function toggleDashboardJournalPrivacy() {
   const nextHidden = !getDashboardJournalPrivacyHidden();
@@ -144,7 +143,7 @@ function toggleDashboardJournalPrivacy() {
 }
 
 /**
- * Clears cached Dashboard journals and session privacy state when signing out.
+ * Menghapus cache jurnal Dashboard serta state privasi sesi saat pengguna logout.
  */
 function resetDashboardTransientState() {
   cachedDashboardRecentJournals = [];
@@ -154,13 +153,11 @@ function resetDashboardTransientState() {
       window.sessionStorage.removeItem(JOURNAL_PRIVACY_STORAGE_KEY);
     }
   } catch (error) {
-    // Fallback flag already reset when sessionStorage is unavailable.
   }
 }
 
 /**
- * Refreshes the dashboard greeting text and today's date pill in place when
- * time crosses a greeting or midnight boundary without re-rendering the page.
+ * Memperbarui teks sapaan dan tanggal hari ini di Dashboard saat melewati batas waktu.
  */
 function syncDashboardGreetingAndDate() {
   const dashboardSection = document.getElementById("page-dashboard");
@@ -187,7 +184,7 @@ function syncDashboardGreetingAndDate() {
 }
 
 /**
- * Starts the 60-second greeting refresh timer and binds a single visibility listener.
+ * Menjalankan pembaruan sapaan tiap 60 detik serta saat tab kembali aktif.
  */
 function startDashboardGreetingRefresh() {
   if (dashboardGreetingIntervalId === null) {
@@ -205,7 +202,7 @@ function startDashboardGreetingRefresh() {
 }
 
 /**
- * Clears the dashboard greeting refresh interval when leaving Dashboard or signing out.
+ * Menghentikan interval pembaruan sapaan saat meninggalkan Dashboard atau logout.
  */
 function stopDashboardGreetingRefresh() {
   if (dashboardGreetingIntervalId !== null) {
@@ -215,7 +212,7 @@ function stopDashboardGreetingRefresh() {
 }
 
 /**
- * Builds the last 7 calendar days relative to the user's todayDateKey.
+ * Menyusun ringkasan mood 7 hari kalender terakhir relatif terhadap tanggal lokal pengguna.
  */
 function getSevenDayMoodStrip(userCheckins, todayKey) {
   const days = [];
@@ -239,7 +236,7 @@ function getSevenDayMoodStrip(userCheckins, todayKey) {
 }
 
 /**
- * Fetches dashboard data from Laravel and renders #page-dashboard.
+ * Mengambil data Dashboard dari Laravel lalu merender #page-dashboard.
  */
 async function renderDashboardPage() {
   const container = document.getElementById("page-dashboard");
@@ -333,7 +330,7 @@ async function renderDashboardPage() {
       </div>
 
       <div class="dashboard-grid">
-        <!-- Card 1: Today's Mood -->
+        <!-- Kartu 1: Mood Hari Ini -->
         <article class="card dash-card dash-card--today">
           <div class="dash-card-header">
             <h2 class="dash-card-title">Today's Mood</h2>
@@ -344,7 +341,7 @@ async function renderDashboardPage() {
           ${todayMoodHtml}
         </article>
 
-        <!-- Card 2: Mood Check-in Encouragement -->
+        <!-- Kartu 2: Ajakan Mood Check-in -->
         <article class="card dash-card dash-card--checkin-cta">
           <div>
             <div class="dash-card-header">
@@ -369,7 +366,7 @@ async function renderDashboardPage() {
           </div>
         </article>
 
-        <!-- Card 3: My Journal Preview -->
+        <!-- Kartu 3: Pratinjau Jurnal -->
         <article class="card dash-card dash-card--journal">
           <div class="dash-card-header">
             <div>
@@ -400,7 +397,7 @@ async function renderDashboardPage() {
           </div>
         </article>
 
-        <!-- Card 4: Mood Overview (Last 7 Days) -->
+        <!-- Kartu 4: Ringkasan Mood 7 Hari -->
         <article class="card dash-card dash-card--overview">
           <div class="dash-card-header">
             <h2 class="dash-card-title">Mood Overview</h2>
@@ -426,7 +423,7 @@ async function renderDashboardPage() {
           </button>
         </article>
 
-        <!-- Card 5: Quick Access -->
+        <!-- Kartu 5: Akses Cepat -->
         <article class="card dash-card dash-card--quick">
           <div class="dash-card-header">
             <h2 class="dash-card-title">Quick Access</h2>

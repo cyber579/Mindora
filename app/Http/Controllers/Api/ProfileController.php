@@ -16,7 +16,7 @@ class ProfileController extends Controller
     private const ALLOWED_PRESET_EMOJIS = ['🌧️', '🌸', '🌿', '🌙', '🦋', '🍵'];
 
     /**
-     * Return the authenticated user's profile and wellness counts.
+     * Mengembalikan profil pengguna beserta jumlah check-in dan jurnal.
      */
     public function show(Request $request): JsonResponse
     {
@@ -34,7 +34,7 @@ class ProfileController extends Controller
     }
 
     /**
-     * Update the authenticated user's profile details, avatar preset, or uploaded photo.
+     * Memperbarui detail profil, preset avatar, atau foto profil unggahan pengguna.
      */
     public function update(Request $request): JsonResponse
     {
@@ -92,11 +92,10 @@ class ProfileController extends Controller
                 ], 422);
             }
         } else {
-            // 'initials'
             $newPhotoPath = null;
         }
 
-        // Explicitly assign only permitted profile attributes (never user_id or password).
+        // Hanya izinkan pembaruan atribut profil aman (tidak mengubah user_id atau password).
         $user->name = trim($validated['name']);
         $user->email = $validated['email'];
         $user->bio = isset($validated['bio']) && trim($validated['bio']) !== ''
@@ -108,7 +107,7 @@ class ProfileController extends Controller
         $user->profile_photo_path = $newPhotoPath;
         $user->save();
 
-        // Remove the replaced photo file only when no other user references it.
+        // Hapus file foto lama hanya jika tidak lagi dipakai oleh pengguna lain.
         if ($oldPhotoPath && $oldPhotoPath !== $newPhotoPath) {
             $stillReferenced = User::where('user_id', '!=', $user->user_id)
                 ->where('profile_photo_path', $oldPhotoPath)

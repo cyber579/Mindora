@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MOOD CHECK-IN PAGE STYLES
-   Theme: Dreamy Pastel Bunny Cards, Clear Selection States & Scrapbook Bar
+   GAYA HALAMAN MOOD CHECK-IN
+   Tema: Kartu pilihan mood kelinci pastel & bilah aksi simpan
    ========================================================================== */
 
 .mood-checkin-container {
@@ -66,7 +66,7 @@
   background: linear-gradient(165deg, #ffffff 0%, #ffe6de 100%);
 }
 
-/* Soften unselected cards subtly once a mood has been chosen so the active choice pops */
+/* Redupkan sedikit kartu yang tidak dipilih agar pilihan aktif lebih menonjol */
 .mood-options-grid--has-selection .mood-card:not(.is-selected) {
   opacity: 0.84;
 }
@@ -134,7 +134,7 @@
   line-height: 1.48;
 }
 
-/* Prominent Bottom Save Action Bar */
+/* Bilah Aksi Simpan di Bagian Bawah */
 .mood-confirm-bar {
   display: flex;
   flex-wrap: wrap;
@@ -191,7 +191,7 @@
   box-shadow: 0 10px 26px rgba(132, 94, 201, 0.36);
 }
 
-/* Motivational Message & Completed State Card */
+/* Kartu Pesan Motivasi & Status Check-in Selesai */
 .mood-result-card {
   position: relative;
   text-align: center;

@@ -1,11 +1,11 @@
 /* ==========================================================================
-   MINDORA — APPLICATION ENTRY POINT
-   Wires modal/navigation/auth event listeners, checks the active Laravel
-   session via /api/user, and opens either Login or Dashboard.
+   MINDORA — TITIK MASUK APLIKASI
+   Menghubungkan listener modal/navigasi/auth, memeriksa sesi aktif via /api/user,
+   lalu menampilkan halaman Login atau Dashboard.
    ========================================================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
-  // 1. Wire shared modal close behaviors (close button, backdrop click, Escape key).
+  // Pasang perilaku tutup modal (tombol tutup, klik backdrop, tombol Escape).
   const modalBackdrop = document.getElementById("modalBackdrop");
   const modalCloseBtn = document.getElementById("modalCloseBtn");
 
@@ -25,15 +25,15 @@ document.addEventListener("DOMContentLoaded", async () => {
     }
   });
 
-  // 2. Wire authentication forms and global page navigation.
+  // Hubungkan form autentikasi dan delegasi navigasi halaman.
   setupAuthenticationListeners();
   setupNavigationListeners();
 
-  // 3. Check authenticated session on the Laravel backend so page refresh preserves login.
+  // Periksa sesi aktif di backend Laravel agar refresh halaman mempertahankan login.
   const currentUser = await fetchCurrentUser();
   navigateTo(currentUser ? "dashboard" : "login");
 
-  // 4. Surface any redirect status or error from OAuth / password reset flows cleanly.
+  // Tampilkan pesan status atau error redirect dari alur OAuth / reset password.
   const authNotice = document.body.dataset.authNotice;
   const authError = document.body.dataset.authError;
   if (authNotice) {
@@ -44,7 +44,7 @@ document.addEventListener("DOMContentLoaded", async () => {
 });
 
 /**
- * Clears temporary search, filter, and edit-mode flags when a user signs out.
+ * Mereset state sementara (pencarian, filter, edit, dan privasi tab) saat logout.
  */
 function resetTransientViewState() {
   pendingSelectedMoodKey = null;

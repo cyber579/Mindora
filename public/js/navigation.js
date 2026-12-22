@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MINDORA — NAVIGATION CONTROLLER
-   Handles switching across all 9 pages, updating active sidebar/mobile links,
-   applying page pastel backgrounds, and triggering async page renders.
+   MINDORA — PENGONTROL NAVIGASI
+   Mengatur perpindahan antar 9 halaman, menandai menu aktif sidebar/mobile,
+   mengubah latar pastel halaman, dan memicu render konten tiap halaman.
    ========================================================================== */
 
 const AUTH_PAGES = ["login", "register"];
@@ -16,25 +16,24 @@ const APP_PAGES = [
 ];
 
 /**
- * Navigates to any of Mindora's 9 screens.
- * Protects authenticated pages by redirecting signed-out visitors to Login.
+ * Berpindah ke salah satu dari 9 layar Mindora dengan penjagaan akses autentikasi.
  */
 function navigateTo(pageName, options = {}) {
   const currentUser = getCurrentUser();
   const isAuthPage = AUTH_PAGES.includes(pageName);
   const isAppPage = APP_PAGES.includes(pageName);
 
-  // Guard: If the requested page is unknown, choose a safe fallback.
+  // Alihkan ke halaman bawaan jika nama halaman tidak dikenal.
   if (!isAuthPage && !isAppPage) {
     pageName = currentUser ? "dashboard" : "login";
   }
 
-  // Guard: Signed-out users cannot view internal app pages.
+  // Cegah pengunjung yang belum login membuka halaman internal.
   if (isAppPage && !currentUser) {
     pageName = "login";
   }
 
-  // Guard: Signed-in users visiting login/register go straight to Dashboard.
+  // Arahkan pengguna yang sudah login langsung ke Dashboard bila membuka login/register.
   if (AUTH_PAGES.includes(pageName) && currentUser) {
     pageName = "dashboard";
   }
@@ -42,7 +41,7 @@ function navigateTo(pageName, options = {}) {
   const authContainer = document.getElementById("authContainer");
   const appShell = document.getElementById("appShell");
 
-  // Update body attribute so CSS applies the matching pastel background identity.
+  // Sinkronkan atribut body agar CSS menerapkan palet warna halaman yang sesuai.
   document.body.setAttribute("data-page", pageName);
 
   if (AUTH_PAGES.includes(pageName)) {
@@ -56,7 +55,7 @@ function navigateTo(pageName, options = {}) {
     return;
   }
 
-  // Show main authenticated application shell.
+  // Tampilkan shell aplikasi utama untuk pengguna terautentikasi.
   authContainer.classList.add("is-hidden");
   appShell.classList.remove("is-hidden");
   syncUserSummaryUI();
@@ -65,17 +64,17 @@ function navigateTo(pageName, options = {}) {
     section.classList.toggle("is-active", section.id === `page-${pageName}`);
   });
 
-  // Keep "Journal" highlighted in nav even when inside the Journal Editor page.
+  // Pertahankan sorotan menu "Journal" saat pengguna berada di Editor Jurnal.
   const navHighlightKey = pageName === "journal-editor" ? "journal" : pageName;
   updateActiveNavigationItems(navHighlightKey);
 
-  // Render the target page with fresh data from Laravel APIs.
+  // Render ulang konten halaman tujuan memakai data terbaru dari API Laravel.
   renderPageContent(pageName, options);
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
 /**
- * Highlights the active link across both desktop sidebar and mobile bottom bar.
+ * Menandai tautan navigasi yang aktif di sidebar desktop maupun bilah bawah mobile.
  */
 function updateActiveNavigationItems(activeKey) {
   document.querySelectorAll("[data-navigate]").forEach((button) => {
@@ -87,7 +86,7 @@ function updateActiveNavigationItems(activeKey) {
 }
 
 /**
- * Calls the dedicated render function for each authenticated page.
+ * Memanggil fungsi render khusus untuk setiap halaman terautentikasi.
  */
 function renderPageContent(pageName, options = {}) {
   if (pageName !== "dashboard" && typeof stopDashboardGreetingRefresh === "function") {
@@ -122,8 +121,8 @@ function renderPageContent(pageName, options = {}) {
 }
 
 /**
- * Uses event delegation so any button with [data-navigate] or [data-action="logout"]
- * works reliably, even inside dynamically rendered page HTML.
+ * Menggunakan event delegation agar setiap tombol [data-navigate] atau [data-action="logout"]
+ * tetap berfungsi walaupun elemennya dirender secara dinamis.
  */
 function setupNavigationListeners() {
   document.addEventListener("click", (event) => {

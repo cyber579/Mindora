@@ -1,7 +1,7 @@
 /* ==========================================================================
-   MINDORA — MOOD CHECK-IN PAGE (Page 4)
-   Loads mood categories and today's check-in from Laravel /api/moods and
-   /api/mood-checkins, enforcing one check-in per user per day.
+   MINDORA — HALAMAN MOOD CHECK-IN (Halaman 4)
+   Memuat daftar mood dan status check-in hari ini dari Laravel serta
+   menjaga aturan satu check-in per pengguna per hari.
    ========================================================================== */
 
 let pendingSelectedMoodKey = null;
@@ -9,7 +9,7 @@ let cachedMoodList = null;
 let cachedTodayCheckin = undefined;
 
 /**
- * Merges MySQL mood rows with Mindora's preserved frontend visual emojis & colors.
+ * Menggabungkan data mood dari MySQL dengan emoji dan warna visual frontend.
  */
 function mapServerMoodsToVisual(serverMoods) {
   return serverMoods.map((item) => {
@@ -26,7 +26,7 @@ function mapServerMoodsToVisual(serverMoods) {
 }
 
 /**
- * Loads mood categories + today's check-in from Laravel, then renders #page-mood.
+ * Memuat daftar mood serta status check-in hari ini lalu merender #page-mood.
  */
 async function renderMoodPage(useCachedState = false) {
   const container = document.getElementById("page-mood");
@@ -72,7 +72,7 @@ async function renderMoodPage(useCachedState = false) {
 }
 
 /**
- * Renders either the completed motivational view or the 6 interactive mood cards.
+ * Merender tampilan pesan motivasi (jika sudah check-in) atau 6 kartu pilihan mood.
  */
 function renderMoodPageView(container, moodList, todayCheckin) {
   if (todayCheckin) {
@@ -196,7 +196,7 @@ function renderMoodPageView(container, moodList, todayCheckin) {
 }
 
 /**
- * Highlights one of the mood options before the user confirms check-in.
+ * Menandai kartu mood yang dipilih pengguna sebelum tombol simpan ditekan.
  */
 function selectMoodChoice(moodKey) {
   if (!MOOD_CATEGORIES[moodKey]) return;
@@ -205,7 +205,7 @@ function selectMoodChoice(moodKey) {
 }
 
 /**
- * Submits today's selected mood to POST /api/mood-checkins.
+ * Mengirim pilihan mood hari ini ke POST /api/mood-checkins.
  */
 async function confirmMoodCheckin() {
   if (!getCurrentUser() || !pendingSelectedMoodKey || !cachedMoodList) return;

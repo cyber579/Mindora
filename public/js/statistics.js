@@ -1,12 +1,12 @@
 /* ==========================================================================
-   MINDORA — MOOD STATISTICS PAGE (Page 8)
-   Fetches server-computed mood metrics from GET /api/statistics (calculated
-   exclusively from mood_checkins) and draws Doughnut, Bar, and Line charts.
+   MINDORA — HALAMAN STATISTIK MOOD (Halaman 8)
+   Mengambil metrik mood dari GET /api/statistics (hanya dari mood_checkins)
+   lalu menggambar grafik Doughnut, Bar, dan Tren Mood Kategorikal.
    ========================================================================== */
 
 /**
- * Builds the categorical line-chart dataset configuration for Mood Trends Over Time
- * using Mindora's shared MOOD_CATEGORIES catalog.
+ * Menyusun konfigurasi grafik garis kategorikal untuk Mood Trends Over Time
+ * menggunakan katalog bersama MOOD_CATEGORIES.
  */
 function buildMoodTrendChartConfig(trendEntries = [], sharedFont = { family: "Nunito, system-ui, sans-serif", color: "#29204F" }, sharedTooltip = {}) {
   const safeEntries = Array.isArray(trendEntries) ? trendEntries : [];
@@ -102,8 +102,7 @@ const activeChartInstances = {
 };
 
 /**
- * Destroys any existing Chart.js instances before drawing fresh ones
- * so canvas elements do not overlap or leak memory.
+ * Menghancurkan instance Chart.js lama sebelum menggambar ulang agar kanvas tidak bertumpuk.
  */
 function destroyExistingCharts() {
   Object.keys(activeChartInstances).forEach((key) => {
@@ -115,7 +114,7 @@ function destroyExistingCharts() {
 }
 
 /**
- * Fetches statistics for the active period and renders #page-statistics.
+ * Mengambil data statistik periode aktif dan merender #page-statistics.
  */
 async function renderStatisticsPage() {
   const container = document.getElementById("page-statistics");
@@ -278,7 +277,7 @@ async function renderStatisticsPage() {
 }
 
 /**
- * Draws the Doughnut, Bar, and Line charts using Chart.js.
+ * Menggambar grafik Doughnut, Bar, dan Line menggunakan Chart.js.
  */
 function renderStatisticsCharts(stats) {
   if (typeof window.Chart === "undefined") {
@@ -312,7 +311,7 @@ function renderStatisticsCharts(stats) {
     bodyFont: { family: sharedFont.family, size: 12.5, weight: "600" }
   };
 
-  // 1. Doughnut Chart (Mood Distribution)
+  // Grafik Doughnut (Distribusi Mood)
   const doughnutCanvas = document.getElementById("moodDoughnutChart");
   if (doughnutCanvas) {
     activeChartInstances.doughnut = new Chart(doughnutCanvas, {
@@ -362,7 +361,7 @@ function renderStatisticsCharts(stats) {
     });
   }
 
-  // 2. Bar Chart (Mood Frequency)
+  // Grafik Batang (Frekuensi Mood)
   const barCanvas = document.getElementById("moodBarChart");
   if (barCanvas) {
     activeChartInstances.bar = new Chart(barCanvas, {
@@ -425,7 +424,7 @@ function renderStatisticsCharts(stats) {
     });
   }
 
-  // 3. Line Chart (Mood Trends Over Time — 6 distinct categorical mood levels)
+  // Grafik Garis (Tren Mood per Waktu dalam 6 kategori terpisah)
   const trendCanvas = document.getElementById("moodTrendChart");
   if (trendCanvas) {
     const trendEntries = stats.trend || [];

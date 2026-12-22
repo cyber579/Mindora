@@ -13,8 +13,7 @@ use Illuminate\Support\Str;
 class StatisticsController extends Controller
 {
     /**
-     * Discrete Y-axis category positions used solely for chart visualization across
-     * all six moods (not a psychological value judgement).
+     * Pemetaan posisi sumbu Y kategori grafik untuk keenam mood (hanya untuk visualisasi).
      */
     private const MOOD_CHART_POSITIONS = [
         'angry' => 0,
@@ -35,8 +34,7 @@ class StatisticsController extends Controller
     ];
 
     /**
-     * Dynamically calculate mood statistics from the authenticated user's
-     * mood_checkins records only (never counting journals).
+     * Menghitung statistik mood secara dinamis dari tabel mood_checkins pengguna.
      */
     public function index(Request $request): JsonResponse
     {

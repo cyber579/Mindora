@@ -12,7 +12,7 @@ use Illuminate\Http\Request;
 class JournalController extends Controller
 {
     /**
-     * Format a Journal model into the structure expected by Mindora's frontend.
+     * Memformat model Journal ke struktur data yang dipakai frontend.
      */
     private function formatJournal(Journal $journal, string $timezone = UserTimezone::FALLBACK): array
     {
@@ -31,7 +31,7 @@ class JournalController extends Controller
     }
 
     /**
-     * Verify that an optional mood check-in ID belongs to the authenticated user.
+     * Memastikan mood check-in yang dirujuk benar-benar milik pengguna yang login.
      */
     private function ensureCheckinOwnership(?string $checkinId, string $userId): ?JsonResponse
     {
@@ -56,7 +56,7 @@ class JournalController extends Controller
     }
 
     /**
-     * List the authenticated user's journals with optional search and date filters.
+     * Menampilkan daftar jurnal pengguna dengan filter pencarian teks dan tanggal lokal.
      */
     public function index(Request $request): JsonResponse
     {
@@ -94,7 +94,7 @@ class JournalController extends Controller
     }
 
     /**
-     * Show a single journal entry owned by the authenticated user.
+     * Menampilkan satu entri jurnal milik pengguna.
      */
     public function show(Request $request, Journal $journal): JsonResponse
     {
@@ -110,7 +110,7 @@ class JournalController extends Controller
     }
 
     /**
-     * Create a new independent journal entry (multiple entries per day allowed).
+     * Membuat entri jurnal baru secara independen (boleh lebih dari satu per hari).
      */
     public function store(Request $request): JsonResponse
     {
@@ -141,7 +141,7 @@ class JournalController extends Controller
     }
 
     /**
-     * Update an existing journal entry owned by the authenticated user.
+     * Memperbarui entri jurnal milik pengguna.
      */
     public function update(Request $request, Journal $journal): JsonResponse
     {
@@ -180,7 +180,7 @@ class JournalController extends Controller
     }
 
     /**
-     * Delete a journal entry owned by the authenticated user.
+     * Menghapus entri jurnal milik pengguna.
      */
     public function destroy(Request $request, Journal $journal): JsonResponse
     {

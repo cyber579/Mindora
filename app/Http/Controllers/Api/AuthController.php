@@ -20,7 +20,7 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /**
-     * Register a new Mindora user and start an authenticated session.
+     * Mendaftarkan pengguna Mindora baru dan memulai sesi autentikasi.
      */
     public function register(Request $request): JsonResponse
     {
@@ -58,7 +58,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Authenticate an existing user using Laravel sessions and throttling.
+     * Mengautentikasi pengguna terdaftar memakai sesi Laravel dan pembatasan percobaan login.
      */
     public function login(Request $request): JsonResponse
     {
@@ -111,7 +111,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Invalidate the active session and regenerate the CSRF token.
+     * Menghapus sesi aktif dan memperbarui token CSRF.
      */
     public function logout(Request $request): JsonResponse
     {
@@ -127,7 +127,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Return the currently authenticated user's safe profile payload.
+     * Mengembalikan payload profil pengguna yang sedang login.
      */
     public function user(Request $request): JsonResponse
     {
@@ -143,7 +143,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Accept a password-reset email request without leaking account existence.
+     * Memproses permintaan email reset password tanpa membocorkan apakah email terdaftar.
      */
     public function forgotPassword(Request $request): JsonResponse
     {
@@ -176,7 +176,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Display the password reset form for a token link sent via email.
+     * Menampilkan formulir reset password dari tautan token email.
      */
     public function showResetPasswordForm(Request $request, string $token): View
     {
@@ -189,7 +189,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Validate the reset token and update the user's hashed password.
+     * Memvalidasi token reset dan menyimpan hash password baru.
      */
     public function resetPassword(Request $request): RedirectResponse
     {

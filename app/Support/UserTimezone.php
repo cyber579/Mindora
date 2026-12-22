@@ -19,8 +19,7 @@ class UserTimezone
     private static ?array $validLookup = null;
 
     /**
-     * Resolve and validate the caller's IANA timezone from the current request,
-     * falling back safely to Asia/Jakarta when missing or invalid.
+     * Mengambil dan memvalidasi timezone IANA dari request (fallback ke Asia/Jakarta).
      */
     public static function resolve(?Request $request = null): string
     {
@@ -47,7 +46,7 @@ class UserTimezone
     }
 
     /**
-     * Check whether a string is an exact valid IANA timezone identifier in PHP.
+     * Memeriksa apakah string merupakan identifier timezone IANA yang valid di PHP.
      */
     public static function isValid(?string $timezone): bool
     {
@@ -71,7 +70,7 @@ class UserTimezone
     }
 
     /**
-     * Return today's YYYY-MM-DD calendar date in the resolved user timezone.
+     * Mengembalikan tanggal hari ini (YYYY-MM-DD) sesuai timezone pengguna.
      */
     public static function todayDate(?Request $request = null): string
     {
@@ -81,7 +80,7 @@ class UserTimezone
     }
 
     /**
-     * Convert a Carbon timestamp to YYYY-MM-DD in the given user timezone.
+     * Mengonversi timestamp Carbon ke tanggal YYYY-MM-DD sesuai timezone pengguna.
      */
     public static function formatDateInTimezone(?CarbonInterface $timestamp, string $timezone): ?string
     {
@@ -95,8 +94,8 @@ class UserTimezone
     }
 
     /**
-     * Convert a local YYYY-MM-DD calendar date into an [inclusiveStartUtc, exclusiveEndUtc]
-     * pair suitable for index-friendly UTC timestamp range queries (DST-safe).
+     * Mengonversi tanggal kalender lokal YYYY-MM-DD menjadi rentang UTC
+     * [awalInklusif, akhirEksklusif] untuk query timestamp.
      *
      * @return array{0: CarbonImmutable, 1: CarbonImmutable}
      */

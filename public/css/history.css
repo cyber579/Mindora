@@ -1,6 +1,6 @@
 /* ==========================================================================
-   MOOD HISTORY PAGE STYLES
-   Theme: Dreamy Pastel Calendar, Bunny Mood Indicators & Spacious Detail Panel
+   GAYA HALAMAN RIWAYAT MOOD
+   Tema: Kalender pastel, indikator mood kelinci & panel detail lini masa
    ========================================================================== */
 
 .history-layout {
@@ -187,7 +187,7 @@
   border: 1px solid var(--border-lavender);
 }
 
-/* Selected-Date Detail & Timeline Panel */
+/* Panel Detail Tanggal Terpilih & Lini Masa */
 .history-timeline-panel {
   display: flex;
   flex-direction: column;

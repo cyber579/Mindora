@@ -36,7 +36,7 @@ class User extends Authenticatable
     public $incrementing = false;
 
     /**
-     * Get the attributes that should be cast.
+     * Konfigurasi casting tipe atribut model User.
      *
      * @return array<string, string>
      */
@@ -59,7 +59,7 @@ class User extends Authenticatable
     }
 
     /**
-     * Serializes safe public user and profile attributes for the Mindora frontend.
+     * Menyusun data pengguna dan profil yang aman dikirim ke frontend Mindora.
      */
     public function toFrontendArray(
         bool $isReturningSession = true,

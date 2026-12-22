@@ -1,6 +1,6 @@
 /* ==========================================================================
-   DASHBOARD PAGE STYLES
-   Theme: Clean Two-Column Dreamy Pastel Lavender & Minimal Scrapbook Layout
+   GAYA HALAMAN DASHBOARD
+   Tema: Tata letak dua kolom lavender pastel & scrapbook minimalis
    ========================================================================== */
 
 .dashboard-welcome {
@@ -18,7 +18,7 @@
   gap: 22px;
 }
 
-/* Minimal washi-tape scrapbook accent on the greeting banner */
+/* Aksen selotip washi tipis pada banner sapaan */
 .dashboard-welcome::before {
   content: "";
   position: absolute;
@@ -87,7 +87,7 @@
   font-size: 0.96rem;
 }
 
-/* Clean, spacious 2-column grid */
+/* Kisi dua kolom Dashboard */
 .dashboard-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -108,7 +108,7 @@
   box-shadow: var(--shadow-soft);
 }
 
-/* Row 1: Mood Summary + Check-in Shortcut */
+/* Baris 1: Ringkasan Mood + Pintasan Check-in */
 .dash-card--today {
   background: linear-gradient(160deg, rgba(255, 255, 255, 0.97) 0%, rgba(237, 229, 255, 0.62) 100%);
 }
@@ -117,7 +117,7 @@
   background: linear-gradient(150deg, rgba(237, 229, 255, 0.72) 0%, rgba(220, 235, 255, 0.62) 100%);
 }
 
-/* Row 2: Journal Preview + Statistics Overview */
+/* Baris 2: Pratinjau Jurnal + Ringkasan Statistik */
 .dash-card--journal {
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(249, 227, 240, 0.42) 100%);
 }
@@ -145,7 +145,7 @@
   background: linear-gradient(165deg, rgba(255, 255, 255, 0.97) 0%, rgba(237, 229, 255, 0.56) 100%);
 }
 
-/* Row 3: Spacious Quick Access Bar across both columns */
+/* Baris 3: Bilah Akses Cepat selebar dua kolom */
 .dash-card--quick {
   grid-column: 1 / -1;
   padding: 22px 26px;
@@ -225,7 +225,7 @@
   line-height: 1.55;
 }
 
-/* Recent Journal Preview inside Dashboard */
+/* Pratinjau Jurnal Terbaru & Kontrol Privasi di Dashboard */
 .dash-journal-title-row {
   display: inline-flex;
   align-items: center;
@@ -372,7 +372,7 @@
   overflow: hidden;
 }
 
-/* 7-Day Mood Overview Strip */
+/* Deretan Ringkasan Mood 7 Hari */
 .seven-day-strip {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
@@ -411,7 +411,7 @@
   color: var(--text-secondary);
 }
 
-/* Quick Access Grid */
+/* Kisi Akses Cepat */
 .quick-access-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
