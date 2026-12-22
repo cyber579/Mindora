@@ -64,12 +64,6 @@ storage/framework/testing/*
 storage/framework/views/*
 !storage/framework/views/.gitignore
 
-# File prototipe standalone lama dan script Windows di root (Laravel memakai public/ dan resources/views/)
-index.html
-server.js
+# Script Windows dan dokumentasi di root tidak dibutuhkan di dalam image Laravel
 *.bat
 README.md
-css
-js
-data
-assets

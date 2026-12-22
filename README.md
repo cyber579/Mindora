@@ -142,8 +142,6 @@ Mindora/
 └── README.md                       # Dokumentasi lengkap proyek Mindora
 ```
 
-> **Catatan tentang file di root:** File lama `index.html`, `css/`, `js/`, `data/`, dan `server.js` di folder root adalah arsip prototipe awal sebelum integrasi Laravel. Aplikasi Mindora aktif sekarang berjalan melalui **Laravel** menggunakan `resources/views/mindora.blade.php` dan folder `public/`.
-
 ---
 
 ## F. Persiapan Sebelum Menjalankan
@@ -323,9 +321,8 @@ Seluruh perintah berikut menggunakan project `-p mindora-dev` dan file `compose.
 
 ### 4. Tampilan lama masih muncul (padahal sudah `git pull`)
 - **Penyebab umum:**
-  1. Menjalankan prototipe statis lama (`node server.js` atau membuka root `index.html`), bukan Docker Laravel.
-  2. Menjalankan Docker tanpa `--build` sehingga container `app` masih memakai image lama berisi `mindora.blade.php` lama.
-  3. Cache browser menyimpan CSS/JS lama atau cache view Laravel belum dibersihkan.
+  1. Menjalankan Docker tanpa `--build` sehingga container `app` masih memakai image lama berisi `mindora.blade.php` lama.
+  2. Cache browser menyimpan CSS/JS lama atau cache view Laravel belum dibersihkan.
 - **Solusi:**
   1. Pastikan mengambil kode terbaru dari `main` (`git pull origin main`).
   2. Jalankan **`jalankan-mindora-dev.bat`** (otomatis melakukan `--build`, `php artisan optimize:clear`, dan membuka `http://localhost:8080`).
@@ -345,7 +342,7 @@ Seluruh perintah berikut menggunakan project `-p mindora-dev` dan file `compose.
 
 ### 7. CSS atau JavaScript tidak termuat
 - **Penyebab:** Container `nginx` gagal membaca folder `public/` atau request halaman tidak melalui `http://localhost:8080`.
-- **Solusi:** Jangan membuka file `.blade.php` atau `index.html` langsung dengan klik file di File Explorer. Selalu akses aplikasi melalui `http://localhost:8080` saat Docker development menyala.
+- **Solusi:** Jangan membuka file `.blade.php` langsung dengan klik file di File Explorer. Selalu akses aplikasi melalui `http://localhost:8080` saat Docker development menyala.
 
 ---
 

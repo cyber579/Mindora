@@ -29,6 +29,31 @@ class JournalController extends Controller
     }
 
     /**
+     * Verify that an optional mood check-in ID belongs to the authenticated user.
+     */
+    private function ensureCheckinOwnership(?string $checkinId, string $userId): ?JsonResponse
+    {
+        if ($checkinId === null) {
+            return null;
+        }
+
+        $ownsCheckin = MoodCheckin::where('checkin_id', $checkinId)
+            ->where('user_id', $userId)
+            ->exists();
+
+        if (! $ownsCheckin) {
+            return response()->json([
+                'message' => 'The referenced mood check-in does not belong to your account.',
+                'errors' => [
+                    'checkin_id' => ['Invalid mood check-in reference.'],
+                ],
+            ], 422);
+        }
+
+        return null;
+    }
+
+    /**
      * List the authenticated user's journals with optional search and date filters.
      */
     public function index(Request $request): JsonResponse
@@ -87,19 +112,8 @@ class JournalController extends Controller
         $userId = $request->user()->user_id;
         $checkinId = $validated['checkin_id'] ?? null;
 
-        if ($checkinId !== null) {
-            $ownsCheckin = MoodCheckin::where('checkin_id', $checkinId)
-                ->where('user_id', $userId)
-                ->exists();
-
-            if (! $ownsCheckin) {
-                return response()->json([
-                    'message' => 'The referenced mood check-in does not belong to your account.',
-                    'errors' => [
-                        'checkin_id' => ['Invalid mood check-in reference.'],
-                    ],
-                ], 422);
-            }
+        if ($errorResponse = $this->ensureCheckinOwnership($checkinId, $userId)) {
+            return $errorResponse;
         }
 
         $journal = Journal::create([
@@ -136,18 +150,9 @@ class JournalController extends Controller
         $hasCheckinKey = array_key_exists('checkin_id', $validated);
         $nextCheckinId = $hasCheckinKey ? $validated['checkin_id'] : $journal->checkin_id;
 
-        if ($hasCheckinKey && $nextCheckinId !== null) {
-            $ownsCheckin = MoodCheckin::where('checkin_id', $nextCheckinId)
-                ->where('user_id', $userId)
-                ->exists();
-
-            if (! $ownsCheckin) {
-                return response()->json([
-                    'message' => 'The referenced mood check-in does not belong to your account.',
-                    'errors' => [
-                        'checkin_id' => ['Invalid mood check-in reference.'],
-                    ],
-                ], 422);
+        if ($hasCheckinKey) {
+            if ($errorResponse = $this->ensureCheckinOwnership($nextCheckinId, $userId)) {
+                return $errorResponse;
             }
         }
 
